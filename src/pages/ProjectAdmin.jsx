@@ -1,13 +1,13 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../context/StoreContext.jsx'
 import usePageTitle from '../hooks/usePageTitle.js'
 import EmptyState from '../components/EmptyState.jsx'
 import DataTable from '../components/DataTable.jsx'
 import DateRangeFilter from '../components/DateRangeFilter.jsx'
+import DetailDialog from '../components/DetailDialog.jsx'
 import DetailButton from '../components/DetailButton.jsx'
 import Field from '../components/Field.jsx'
-import { useFeedback } from '../components/FeedbackProvider.jsx'
 import FilterBar from '../components/FilterBar.jsx'
 import FilterToolbar from '../components/FilterToolbar.jsx'
 import IconAction from '../components/IconAction.jsx'
@@ -15,18 +15,29 @@ import MiniStats from '../components/MiniStats.jsx'
 import PageHead from '../components/PageHead.jsx'
 import SearchField from '../components/SearchField.jsx'
 import TableActions from '../components/TableActions.jsx'
-import { PUBLIC_PATHS, dashboardDetailPath, dashboardFormPath, projectPath } from '../routes/paths.js'
-import { dateOf, inDateRange } from '../utils/filters.js'
+import ProjectFormModal from '../components/projects/ProjectFormModal.jsx'
+import {
+  FALLBACK_PROJECT_IMAGE,
+  buildProjectDetailSections,
+  parseProjectLines,
+  slugifyProject,
+  toProjectDraft,
+} from '../components/projects/projectAdminUtils.jsx'
+import { PUBLIC_PATHS, projectPath } from '../routes/paths.js'
+import { dateOf, inDateRange, todayISO } from '../utils/filters.js'
 
 export default function ProjectAdmin() {
-  const { projects, deleteProject } = useStore()
-  const { confirm, notify } = useFeedback()
-  const navigate = useNavigate()
+  const { projects, categories: serviceCategories, saveProject, deleteProject } = useStore()
+  const dialogRef = useRef(null)
+  const [draft, setDraft] = useState(null)
+  const [editingId, setEditingId] = useState(null)
+  const [showNameError, setShowNameError] = useState(false)
   const [query, setQuery] = useState('')
   const [range, setRange] = useState({ from: '', to: '' })
   const [categoryFilter, setCategoryFilter] = useState('Semua')
   const [locationFilter, setLocationFilter] = useState('Semua')
   const [yearFilter, setYearFilter] = useState('Semua')
+  const [detail, setDetail] = useState(null)
 
   usePageTitle('Kelola Acara')
 
@@ -41,7 +52,7 @@ export default function ProjectAdmin() {
       (yearFilter === 'Semua' || project.year === yearFilter),
   )
   const categoryOptions = Array.from(
-    new Set(projects.map((item) => item.category)),
+    new Set([...serviceCategories.map((item) => item.label), ...projects.map((item) => item.category)]),
   ).filter(Boolean)
   const locationOptions = Array.from(new Set(projects.map((project) => project.location).filter(Boolean)))
   const yearOptions = Array.from(new Set(projects.map((project) => project.year).filter(Boolean))).sort()
@@ -58,26 +69,22 @@ export default function ProjectAdmin() {
         </div>
       ),
     },
-    { key: 'category', label: 'Kategori', render: (project) => project.category || '—' },
-    { key: 'location', label: 'Lokasi', render: (project) => project.location || '—' },
-    { key: 'year', label: 'Tahun', render: (project) => project.year || '—' },
+    { key: 'category', label: 'Kategori', render: (project) => project.category || 'â€”' },
+    { key: 'location', label: 'Lokasi', render: (project) => project.location || 'â€”' },
+    { key: 'year', label: 'Tahun', render: (project) => project.year || 'â€”' },
     {
       key: 'action',
       label: 'Aksi',
       render: (project) => (
         <TableActions>
-          <DetailButton to={dashboardDetailPath('proyek', project.id)} />
+          <DetailButton onClick={() => setDetail(project)} />
           <IconAction
             icon="arrow-right"
             label="Lihat Acara"
             to={projectPath(project.id)}
             target="_blank"
           />
-          <IconAction
-            icon="edit"
-            label="Ubah Acara"
-            onClick={() => navigate(dashboardFormPath('proyek', project.id))}
-          />
+          <IconAction icon="edit" label="Ubah Acara" onClick={() => openEdit(project)} />
           <IconAction
             icon="trash"
             label="Hapus Acara"
@@ -89,18 +96,56 @@ export default function ProjectAdmin() {
     },
   ]
 
-  async function handleDelete(project) {
-    const ok = await confirm({
-      title: 'Hapus Acara?',
-      description: `Acara “${project.name}” akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.`,
-      confirmLabel: 'Hapus',
-      tone: 'danger',
+  function openNew() {
+    setEditingId(null)
+    setDraft(toProjectDraft(null))
+    setShowNameError(false)
+  }
+
+  function openEdit(project) {
+    setEditingId(project.id)
+    setDraft(toProjectDraft(project))
+    setShowNameError(false)
+  }
+
+  function closeDialog() {
+    setEditingId(null)
+    setDraft(null)
+  }
+
+  function update(patch) {
+    setDraft((current) => ({ ...current, ...patch }))
+  }
+
+  function handleSave(event) {
+    event.preventDefault()
+    const name = draft.name.trim()
+    if (!name) {
+      setShowNameError(true)
+      dialogRef.current?.querySelector('#pr-name')?.focus()
+      return
+    }
+
+    saveProject({
+      id: editingId ?? slugifyProject(name),
+      name,
+      category: draft.category.trim() || 'Photobooth',
+      year: draft.year.trim(),
+      location: draft.location.trim(),
+      summary: draft.summary.trim(),
+      story: draft.story.trim(),
+      details: parseProjectLines(draft.detailsText),
+      gallery: draft.gallery,
+      image: draft.image.trim() || FALLBACK_PROJECT_IMAGE,
+      createdAt: draft.createdAt || todayISO(),
+      updatedAt: todayISO(),
     })
-    if (!ok) return
-    try {
-      await deleteProject(project.id)
-    } catch (deleteError) {
-      notify(deleteError.message || 'Acara gagal dihapus.', { tone: 'error' })
+    closeDialog()
+  }
+
+  function handleDelete(project) {
+    if (window.confirm(`Hapus Acara â€œ${project.name}â€? Tindakan ini tidak bisa dibatalkan.`)) {
+      deleteProject(project.id)
     }
   }
 
@@ -114,9 +159,9 @@ export default function ProjectAdmin() {
             <Link className="btn btn--ghost" to={PUBLIC_PATHS.projects} target="_blank">
               Lihat halaman Acara
             </Link>
-            <Link className="btn" to={dashboardFormPath('proyek')}>
+            <button type="button" className="btn" onClick={openNew}>
               Tambah Acara
-            </Link>
+            </button>
           </div>
         }
       />
@@ -127,7 +172,7 @@ export default function ProjectAdmin() {
           { label: 'Total Acara', value: projects.length },
           { label: 'Kategori', value: categoryOptions.length },
           { label: 'Lokasi', value: locationOptions.length },
-          { label: 'Tahun terbaru', value: yearOptions.at(-1) ?? '—' },
+          { label: 'Tahun terbaru', value: yearOptions.at(-1) ?? 'â€”' },
         ]}
       />
 
@@ -192,9 +237,9 @@ export default function ProjectAdmin() {
           title="Belum ada Acara."
           description="Tambahkan dokumentasi Acara agar tampil di halaman Acara."
           action={
-            <Link className="btn btn--sm" to={dashboardFormPath('proyek')}>
+            <button type="button" className="btn btn--sm" onClick={openNew}>
               Tambah Acara
-            </Link>
+            </button>
           }
         />
       ) : visible.length === 0 ? (
@@ -208,12 +253,40 @@ export default function ProjectAdmin() {
           columns={columns}
           rows={visible}
           total={projects.length}
-          sortable
-          pageSize={20}
           emptyTitle="Belum ada Acara."
           emptyDescription="Tambahkan dokumentasi Acara agar tampil di halaman Acara."
         />
       )}
+
+      <ProjectFormModal
+        modalRef={dialogRef}
+        draft={draft}
+        editingId={editingId}
+        showNameError={showNameError}
+        onClearNameError={() => setShowNameError(false)}
+        serviceCategories={serviceCategories}
+        onClose={closeDialog}
+        onSave={handleSave}
+        onUpdate={update}
+      />
+
+      <DetailDialog
+        open={Boolean(detail)}
+        title={detail?.name ?? ''}
+        eyebrow="Detail Acara"
+        onClose={() => setDetail(null)}
+        sections={buildProjectDetailSections(detail)}
+        actions={
+          detail
+            ? [
+                {
+                  label: 'Lihat halaman publik',
+                  onClick: () => window.open(projectPath(detail.id), '_blank', 'noreferrer'),
+                },
+              ]
+            : []
+        }
+      />
     </div>
   )
 }

@@ -21,44 +21,37 @@ export function PackageFeatures({ items, name }) {
 // Satu paket = satu kartu bergaya beranda: gambar, deskripsi, fitur ringkas,
 // harga, dan aksi checkout. Footer memakai tombol asli karena kartu ini
 // bukan tautan tunggal.
-export default function PackageCard({
-  product,
-  onOrder,
-  selected = false,
-  title = product.name,
-  showName = false,
-  className = '',
-}) {
+export default function PackageCard({ product, onOrder, className = '' }) {
   const chips = [product.duration ?? 'Max 3 hours', ...(product.features ?? []).slice(0, 3)]
 
   return (
-    <article
-      className={`wf-package${selected ? ' is-selected' : ''}${className ? ` ${className}` : ''}`}
-      id={product.id}
-    >
+    <article className={`wf-package${className ? ` ${className}` : ''}`} id={product.id}>
       <div className="wf-package__img">
         <img src={product.image} alt={`${product.name} — ${product.tagline}`} loading="lazy" />
       </div>
       <div className="wf-package__body">
         <p className="wf-lbl">{product.eyebrow}</p>
-        <h3>{title}</h3>
-        {showName && title !== product.name && <p className="wf-package__name">{product.name}</p>}
+        <h3>{product.name}</h3>
         <p className="wf-package__desc">{product.description}</p>
         <PackageFeatures items={chips} name={product.name} />
         <footer className="wf-package__foot">
           <strong>{formatProductPrice(product)}</strong>
-          {onOrder && (
-            <div className="wf-package__actions">
-              <button
-                type="button"
-                className={`wf-btn wf-btn--sm ${selected ? 'wf-btn--line' : 'wf-btn--ink'}`}
-                aria-pressed={selected}
-                onClick={() => onOrder(product, true)}
-              >
-                {selected ? 'Dipilih · checkout' : 'Pilih & checkout'} <i aria-hidden="true">→</i>
-              </button>
-            </div>
-          )}
+          <div className="wf-package__actions">
+            <button
+              type="button"
+              className="wf-btn wf-btn--ink wf-btn--sm"
+              onClick={() => onOrder(product, true)}
+            >
+              Pesan &amp; checkout <i aria-hidden="true">→</i>
+            </button>
+            <button
+              type="button"
+              className="wf-btn wf-btn--line wf-btn--sm"
+              onClick={() => onOrder(product, false)}
+            >
+              Tambah paket
+            </button>
+          </div>
         </footer>
       </div>
     </article>

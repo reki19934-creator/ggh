@@ -1,11 +1,16 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRef, useState } from 'react'
 import { useStore } from '../context/StoreContext.jsx'
 import { createAddOnState, formatPrice } from '../data/products.js'
-import { calculateTotals, computeOrderTotals } from '../data/orderTotals.js'
+import { calculateTotals } from '../data/orderTotals.js'
+import { BUSINESS_NAME, waLink } from '../data/brand.js'
+import {
+  buildTemplateContext,
+  defaultTemplate,
+  renderTemplate,
+  templatesOfType,
+} from '../data/templates.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 import EmptyState from '../components/EmptyState.jsx'
-import { useFeedback } from '../components/FeedbackProvider.jsx'
 import DataTable from '../components/DataTable.jsx'
 import DateRangeFilter from '../components/DateRangeFilter.jsx'
 import FilterBar from '../components/FilterBar.jsx'
@@ -14,69 +19,69 @@ import MiniStats from '../components/MiniStats.jsx'
 import PageHead from '../components/PageHead.jsx'
 import SearchField from '../components/SearchField.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
+import DetailDialog from '../components/DetailDialog.jsx'
 import DetailButton from '../components/DetailButton.jsx'
 import IconAction from '../components/IconAction.jsx'
 import TableActions from '../components/TableActions.jsx'
+import InvoiceFormModal from '../components/InvoiceFormModal.jsx'
 import OrderCheckoutModal from '../components/orders/OrderCheckoutModal.jsx'
+import OrderEditModal from '../components/orders/OrderEditModal.jsx'
 import OrderProofModal from '../components/orders/OrderProofModal.jsx'
-import SettlementChatModal from '../components/orders/SettlementChatModal.jsx'
 import {
   FALLBACK_ORDER_DATE,
   ORDER_APPROVED,
   ORDER_PENDING,
   ORDER_STATUSES,
+  buildOrderDetailSections,
   createUniqueOrderId,
   describeOrderAddOn,
   describeOrderLine,
-} from '../utils/orderUtils.jsx'
+  toOrderDraft,
+} from '../components/orders/orderUtils.jsx'
 import { financeSummary, orderFinance } from '../data/dashboard.js'
-import {
-  DASHBOARD_PATHS as D,
-  dashboardDetailPath,
-  dashboardFormPath,
-  dashboardPath,
-} from '../routes/paths.js'
+import { orderInvoicePath } from '../routes/paths.js'
 import { downloadCsv } from '../utils/csvExport.js'
 import { inDateRange } from '../utils/filters.js'
+import { copyText } from '../utils/clipboard.js'
 
 export default function Orders() {
   const {
     orders,
     products,
+    templates,
     settings,
     profile,
+    clients,
     saveOrder,
     deleteOrder,
     setOrderStatus,
-    approveOrder,
-    logSettlementChat,
   } = useStore()
-  const { confirm, prompt, notify } = useFeedback()
-  const navigate = useNavigate()
+  const editRef = useRef(null)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [selected, setSelected] = useState({})
   const [newStatus, setNewStatus] = useState(ORDER_APPROVED)
+  const [draft, setDraft] = useState(null)
+  const [editingId, setEditingId] = useState(null)
+  const [showIdError, setShowIdError] = useState(false)
   const [preview, setPreview] = useState(null)
   const [addOns, setAddOns] = useState(createAddOnState)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('Semua')
   const [range, setRange] = useState({ from: '', to: '' })
-  const [settlementFor, setSettlementFor] = useState(null)
+  const [copied, setCopied] = useState(false)
+  const [detail, setDetail] = useState(null)
+  const [invoiceFor, setInvoiceFor] = useState(null)
 
   usePageTitle('Pesanan')
 
-  // Ambil ulang dari daftar terbaru agar riwayat chat pelunasan ikut ter-update.
-  const settlementOrder = settlementFor
-    ? orders.find((order) => order.id === settlementFor.id) ?? settlementFor
-    : null
-
+  const isEditing = Boolean(editingId)
   const pendingCount = orders.filter((order) => order.status === ORDER_PENDING).length
   const finance = financeSummary(orders)
 
   const columns = [
     {
       key: 'id',
-      label: 'ID Booking',
+      label: 'Pesanan',
       rowHeader: true,
       render: (order) => (
         <div className="cell-order">
@@ -94,73 +99,22 @@ export default function Orders() {
         </div>
       ),
     },
-    {
-      key: 'customer',
-      label: 'Pengantin & Kontak',
-      render: (order) => (
-        <div>
-          <strong>{order.customer?.name || '—'}</strong>
-          <div className="muted">
-            {[order.customer?.jenisPengantin, order.customer?.phone].filter(Boolean).join(' · ') || '—'}
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'event',
-      label: 'Acara & Lokasi',
-      render: (order) => (
-        <div>
-          <span>{order.customer?.namaAcara || order.customer?.jenisAcara || '—'}</span>
-          <div className="muted">
-            {[order.customer?.jenisAcara, order.customer?.tanggalAcara, order.customer?.city]
-              .filter(Boolean)
-              .join(' · ') || '—'}
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'date',
-      label: 'Tgl Pesan',
-      className: 'orders-table__secondary',
-      render: (order) => order.date || '—',
-    },
+    { key: 'customer', label: 'Pemesan', render: (order) => order.customer?.name || 'â€”' },
+    { key: 'date', label: 'Tanggal', render: (order) => order.date || 'â€”' },
     {
       key: 'items',
-      label: 'Paket / Item',
-      render: (order) => <span className="cell-items">{order.items?.join(', ') || '—'}</span>,
+      label: 'Item',
+      render: (order) => <span className="cell-items">{order.items?.join(', ') || 'â€”'}</span>,
     },
     { key: 'total', label: 'Total', render: (order) => formatPrice(order.total) },
-    {
-      key: 'promo',
-      label: 'Promo',
-      className: 'orders-table__secondary',
-      render: (order) =>
-        order.promo?.code ? (
-          <div>
-            <strong className="promo-code">{order.promo.code}</strong>
-            {Number(order.promo.discount) > 0 && (
-              <div className="muted">−{formatPrice(order.promo.discount)}</div>
-            )}
-          </div>
-        ) : (
-          '—'
-        ),
-    },
-    {
-      key: 'dp',
-      label: 'DP 50%',
-      className: 'orders-table__secondary',
-      render: (order) => formatPrice(orderFinance(order).dp),
-    },
+    { key: 'dp', label: 'DP 30%', render: (order) => formatPrice(orderFinance(order).dp) },
     { key: 'status', label: 'Status', render: (order) => <StatusBadge status={order.status} /> },
     {
       key: 'action',
       label: 'Aksi',
       render: (order) => (
         <TableActions>
-          <DetailButton to={dashboardDetailPath(D.orders, order.id)} />
+          <DetailButton onClick={() => setDetail(order)} />
           {order.status === ORDER_PENDING && (
             <>
               <IconAction
@@ -177,11 +131,9 @@ export default function Orders() {
               />
             </>
           )}
-          <IconAction
-            icon="message"
-            label="Chat pelunasan"
-            onClick={() => setSettlementFor(order)}
-          />
+          <IconAction icon="download" label="Buka invoice" to={orderInvoicePath(order.id)} />
+          <IconAction icon="wallet" label="Form invoice" onClick={() => setInvoiceFor(order)} />
+          <IconAction icon="edit" label="Ubah pesanan" onClick={() => openEdit(order)} />
           <IconAction
             icon="trash"
             label="Hapus pesanan"
@@ -194,14 +146,35 @@ export default function Orders() {
   ]
 
   const visibleOrders = orders.filter((order) => {
-    const c = order.customer ?? {}
-    const text = `${order.id} ${c.name ?? ''} ${c.phone ?? ''} ${c.namaAcara ?? ''} ${c.jenisAcara ?? ''} ${c.city ?? ''} ${c.instagram ?? ''} ${(order.items ?? []).join(' ')}`.toLowerCase()
+    const text = `${order.id} ${order.customer?.name ?? ''} ${(order.items ?? []).join(' ')}`.toLowerCase()
     return (
       (statusFilter === 'Semua' || order.status === statusFilter) &&
       inDateRange(order.date, range) &&
       text.includes(query.toLowerCase())
     )
   })
+
+  const noteOptions = templatesOfType(templates, 'invoice')
+  const waOptions = templatesOfType(templates, 'whatsapp')
+  const conflictOrders = draft?.date
+    ? orders.filter(
+        (order) =>
+          order.id !== editingId &&
+          order.date === draft.date &&
+          order.status !== 'Ditolak' &&
+          order.status !== 'Dibatalkan',
+      )
+    : []
+  const waTemplate = draft
+    ? templates.find((item) => item.id === draft.waTemplateId) ?? defaultTemplate(templates, 'whatsapp')
+    : null
+  const waText = draft ? renderTemplate(waTemplate?.body, buildTemplateContext(draft, settings)) : ''
+  const detailWaTemplate = detail
+    ? templates.find((item) => item.id === detail.waTemplateId) ?? defaultTemplate(templates, 'whatsapp')
+    : null
+  const detailWaText = detail
+    ? renderTemplate(detailWaTemplate?.body, buildTemplateContext(detail, settings))
+    : ''
 
   // Keranjang admin dibentuk dari katalog yang sama dengan halaman Paket.
   const lines = products
@@ -214,11 +187,6 @@ export default function Orders() {
         price: product.price,
         currency: product.currency,
         image: product.image,
-        tagline: product.tagline,
-        eyebrow: product.eyebrow,
-        duration: product.duration,
-        description: product.description,
-        features: product.features ?? [],
         color: product.colors?.[0]?.name ?? '',
         capacity: product.capacities?.[0] ?? '',
         qty,
@@ -251,134 +219,167 @@ export default function Orders() {
   }
 
   function openManual() {
-    navigate(dashboardFormPath(D.orders))
+    setEditingId(null)
+    const next = toOrderDraft(null)
+    next.id = createUniqueOrderId(orders)
+    setDraft(next)
+    setShowIdError(false)
+    setCopied(false)
   }
 
-  async function handleCreateSubmit({ customer, proof, addOns: chosenAddOns = [], total, promo = null }) {
+  function openEdit(order) {
+    setEditingId(order.id)
+    setDraft(toOrderDraft(order))
+    setShowIdError(false)
+    setCopied(false)
+  }
+
+  function closeEdit() {
+    setEditingId(null)
+    setDraft(null)
+  }
+
+  function update(patch) {
+    setDraft((current) => ({ ...current, ...patch }))
+  }
+
+  function updateCustomer(patch) {
+    const next = { ...(draft.customer ?? {}), ...patch }
+    if (patch.name !== undefined || patch.phone !== undefined) delete next.clientId
+    update({ customer: next })
+  }
+
+  function applyClient(clientId) {
+    const client = clients.find((item) => item.id === clientId)
+    update({
+      customer: client
+        ? {
+            ...(draft.customer ?? {}),
+            clientId: client.id,
+            name: client.name,
+            phone: client.phone,
+            email: client.email ?? '',
+            address: client.address ?? '',
+          }
+        : {
+            name: draft.customer?.name ?? '',
+            phone: draft.customer?.phone ?? '',
+            email: draft.customer?.email ?? '',
+            address: draft.customer?.address ?? '',
+            city: draft.customer?.city ?? '',
+          },
+    })
+  }
+
+  function applyNoteTemplate(templateId) {
+    const template = templates.find((item) => item.id === templateId)
+    update({
+      noteTemplateId: templateId,
+      note: template ? renderTemplate(template.body, buildTemplateContext(draft, settings)) : '',
+    })
+  }
+
+  async function copyMessage(text) {
+    try {
+      setCopied(await copyText(text))
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  function handleCreateSubmit({ customer, proof, addOns: chosenAddOns = [] }) {
     if (lines.length === 0) return
     const orderTotals = calculateTotals(lines, chosenAddOns)
-    const saleTotals = computeOrderTotals({
-      subtotal: orderTotals.subtotal,
-      discount: promo?.discount ?? 0,
+    saveOrder({
+      id: createUniqueOrderId(orders),
+      date: FALLBACK_ORDER_DATE,
+      status: newStatus,
+      total: orderTotals.total,
+      items: [...lines.map(describeOrderLine), ...chosenAddOns.map(describeOrderAddOn)],
+      addOns: chosenAddOns,
+      totals: orderTotals,
+      note: '',
+      proof,
+      customer,
     })
-    try {
-      await saveOrder({
-        id: createUniqueOrderId(orders),
-        date: FALLBACK_ORDER_DATE,
-        status: newStatus,
-        subtotal: orderTotals.subtotal,
-        total: total ?? saleTotals.total,
-        promo,
-        items: [...lines.map(describeOrderLine), ...chosenAddOns.map(describeOrderAddOn)],
-        addOns: chosenAddOns,
-        totals: {
-          ...orderTotals,
-          discount: saleTotals.discount,
-          dp: saleTotals.dp,
-          remaining: saleTotals.remaining,
-          total: saleTotals.total,
-        },
-        note: '',
-        proof,
-        customer,
-      })
-    } catch (saveError) {
-      notify(saveError.message || 'Pesanan gagal disimpan.', { tone: 'error' })
-      return
-    }
     setSelected({})
     setAddOns(createAddOnState())
     setCheckoutOpen(false)
   }
 
-  async function handleDelete(order) {
-    const ok = await confirm({
-      title: 'Hapus pesanan?',
-      description: `Pesanan “${order.id}” akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.`,
-      confirmLabel: 'Hapus',
-      tone: 'danger',
-    })
-    if (!ok) return
-    try {
-      await deleteOrder(order.id)
-    } catch (deleteError) {
-      notify(deleteError.message || 'Pesanan gagal dihapus.', { tone: 'error' })
+  function handleSave(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    if (!form.checkValidity()) {
+      form.querySelector(':invalid')?.focus()
+      return
+    }
+
+    const id = draft.id.trim()
+    if (!isEditing && orders.some((order) => order.id === id)) {
+      setShowIdError(true)
+      editRef.current?.querySelector('#o-id')?.focus()
+      return
+    }
+
+    // Saat mengubah, ID tidak boleh diganti agar pesanan lama tidak dobel.
+    const nextOrder = {
+      ...draft,
+      id: editingId ?? id,
+      date: draft.date || FALLBACK_ORDER_DATE,
+      status: draft.status,
+      total: Number(draft.total) || 0,
+      items: draft.itemsText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+      note: draft.note ?? '',
+      noteTemplateId: draft.noteTemplateId ?? '',
+      waTemplateId: draft.waTemplateId ?? '',
+      addOns: draft.addOns ?? [],
+      proof: draft.proof ?? null,
+      customer: draft.customer ?? null,
+    }
+    delete nextOrder.itemsText
+    if (!nextOrder.totals) delete nextOrder.totals
+    saveOrder(nextOrder)
+    closeEdit()
+  }
+
+  function handleDelete(order) {
+    if (window.confirm(`Hapus pesanan â€œ${order.id}â€? Tindakan ini tidak bisa dibatalkan.`)) {
+      deleteOrder(order.id)
     }
   }
 
-  async function handleApprove(order) {
-    try {
-      const ok = await approveOrder(order.id, profile.name)
-      if (ok) navigate(dashboardPath(D.clients))
-    } catch (approveError) {
-      notify(approveError.message || 'Pesanan gagal disetujui.', { tone: 'error' })
-    }
+  function handleApprove(order) {
+    setOrderStatus(order.id, ORDER_APPROVED, profile.name)
   }
 
-  async function handleReject(order) {
-    const reason = await prompt({
-      title: 'Tolak pembayaran',
-      description: `Alasan menolak pembayaran ${order.id} (opsional).`,
-      inputLabel: 'Alasan',
-      placeholder: 'Tulis alasan (opsional)',
-      confirmLabel: 'Tolak pembayaran',
-      tone: 'danger',
-    })
+  function handleReject(order) {
+    const reason = window.prompt(`Alasan menolak pembayaran ${order.id} (opsional):`)
     if (reason === null) return
-    try {
-      await setOrderStatus(order.id, 'Ditolak', profile.name, reason.trim())
-    } catch (rejectError) {
-      notify(rejectError.message || 'Pesanan gagal ditolak.', { tone: 'error' })
-    }
+    setOrderStatus(order.id, 'Ditolak', profile.name, reason.trim())
+  }
+
+  async function handleInvoiceSubmit(patch) {
+    if (!invoiceFor) return
+    await saveOrder({ ...invoiceFor, ...patch })
+    setInvoiceFor(null)
   }
 
   function handleExportCsv() {
     downloadCsv(
-      'pesanan-masapoto.csv',
-      [
-        'ID Booking',
-        'Tgl Pesan',
-        'Nama Pengantin',
-        'Jenis Pengantin',
-        'WhatsApp',
-        'Email',
-        'Instagram',
-        'Nama Acara Pernikahan',
-        'Jenis Acara Pernikahan',
-        'Tanggal Acara',
-        'Lokasi (Kota)',
-        'Alamat Lengkap / Gedung',
-        'Alamat Rumah Pengantin',
-        'Item',
-        'Subtotal',
-        'Kode Promo',
-        'Potongan Promo',
-        'Total',
-        'DP 50%',
-        'Pelunasan',
-        'Status',
-      ],
+      'pesanan-waktufoto.csv',
+      ['ID Pesanan', 'Tanggal', 'Pemesan', 'WhatsApp', 'Item', 'Total', 'DP 30%', 'Pelunasan', 'Status'],
       visibleOrders.map((order) => {
         const money = orderFinance(order)
-        const c = order.customer ?? {}
         return [
           order.id,
           order.date ?? '',
-          c.name ?? '',
-          c.jenisPengantin ?? '',
-          c.phone ?? '',
-          c.email ?? '',
-          c.instagram ?? '',
-          c.namaAcara ?? '',
-          c.jenisAcara ?? '',
-          c.tanggalAcara ?? '',
-          c.city ?? '',
-          c.address ?? '',
-          c.alamatRumah ?? '',
+          order.customer?.name ?? '',
+          order.customer?.phone ?? '',
           (order.items ?? []).join('; '),
-          order.subtotal ?? money.total,
-          order.promo?.code ?? '',
-          Number(order.promo?.discount) || 0,
           money.total,
           money.dp,
           money.remaining,
@@ -439,7 +440,7 @@ export default function Orders() {
 
         <DateRangeFilter idPrefix="o" from={range.from} to={range.to} onChange={setRange} />
 
-        <div className="quick-filters quick-filters--orders" role="group" aria-label="Filter status pesanan">
+        <div className="quick-filters" role="group" aria-label="Filter status pesanan">
           {['Semua', ...ORDER_STATUSES].map((status) => {
             const count =
               status === 'Semua'
@@ -478,13 +479,9 @@ export default function Orders() {
       ) : (
         <DataTable
           label="daftar pesanan"
-          className="orders-table"
           columns={columns}
           rows={visibleOrders}
           total={orders.length}
-          sortable
-          pageSize={20}
-          showIndex={false}
           emptyTitle="Belum ada pesanan."
           emptyDescription="Pesanan dari halaman Paket akan muncul di sini."
         />
@@ -505,24 +502,63 @@ export default function Orders() {
         onSubmit={handleCreateSubmit}
       />
 
+      <OrderEditModal
+        modalRef={editRef}
+        draft={draft}
+        isEditing={isEditing}
+        showIdError={showIdError}
+        onClearIdError={() => setShowIdError(false)}
+        clients={clients}
+        noteOptions={noteOptions}
+        waOptions={waOptions}
+        waText={waText}
+        copied={copied}
+        conflictOrders={conflictOrders}
+        onClose={closeEdit}
+        onSave={handleSave}
+        onUpdate={update}
+        onUpdateCustomer={updateCustomer}
+        onApplyClient={applyClient}
+        onApplyNoteTemplate={applyNoteTemplate}
+        onCopyWa={() => copyMessage(waText)}
+      />
+
       <OrderProofModal
         preview={preview}
         onClose={() => setPreview(null)}
         onApprove={handleApprove}
       />
 
-      <SettlementChatModal
-        open={Boolean(settlementOrder)}
-        order={settlementOrder}
+      <DetailDialog
+        open={Boolean(detail)}
+        title={detail?.id ?? ''}
+        eyebrow="Detail pesanan"
+        onClose={() => setDetail(null)}
+        sections={buildOrderDetailSections(detail, detailWaText)}
+        actions={
+          detail
+            ? [
+                { label: 'Salin pesan WhatsApp', onClick: () => copyMessage(detailWaText) },
+                {
+                  label: 'Kirim via WhatsApp',
+                  onClick: () => window.open(waLink(detailWaText), '_blank', 'noreferrer'),
+                },
+              ]
+            : []
+        }
+      />
+
+      <InvoiceFormModal
+        open={Boolean(invoiceFor)}
+        order={invoiceFor}
+        products={products}
+        clients={clients}
         profile={profile}
-        settings={settings}
-        onClose={() => setSettlementFor(null)}
-        onLog={(entry) => {
-          if (!settlementOrder) return
-          logSettlementChat(settlementOrder.id, entry).catch((logError) => {
-            notify(logError.message || 'Catatan chat pelunasan gagal disimpan.', { tone: 'error' })
-          })
-        }}
+        bank={settings.bank ?? {}}
+        noteBody={invoiceFor?.note ?? ''}
+        brandName={BUSINESS_NAME}
+        onClose={() => setInvoiceFor(null)}
+        onSubmit={handleInvoiceSubmit}
       />
     </div>
   )

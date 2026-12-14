@@ -1,8 +1,33 @@
 import ModalShell, { ModalCloseButton } from './ModalShell.jsx'
 import InvoiceDocument from './InvoiceDocument.jsx'
 import Icon from './Icon.jsx'
-import SubmitButton from './SubmitButton.jsx'
-import { printDocument } from '../utils/printDocument.js'
+
+// Menyalin dokumen ke jendela baru lalu memanggil print(), supaya dialog
+// pratinjau tidak ikut tercetak dan hasil cetak sama dengan dokumen invoice.
+function printDocument(element, title) {
+  const win = window.open('', '_blank', 'width=900,height=700')
+  if (!win) {
+    window.print()
+    return
+  }
+  const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+    .map((node) => node.outerHTML)
+    .join('')
+  win.document.write(
+    `<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>${title}</title>${styles}` +
+      '<style>body{margin:0;background:#fff;color:#16161a}' +
+      '@page{size:A4 portrait;margin:10mm}' +
+      '.invoice-sheet{box-shadow:none!important;border:0!important;width:190mm;min-height:0;margin:0 auto}' +
+      '</style></head><body></body></html>',
+  )
+  win.document.close()
+  win.document.body.innerHTML = element.outerHTML
+  win.focus()
+  setTimeout(() => {
+    win.print()
+    win.close()
+  }, 400)
+}
 
 export default function InvoicePreviewModal({
   open,
@@ -61,10 +86,10 @@ export default function InvoicePreviewModal({
               Kembali &amp; edit form
             </button>
             {onConfirm && (
-              <SubmitButton type="button" onClick={onConfirm} loading={saving} loadingLabel="Menyimpan…">
+              <button type="button" className="btn" onClick={onConfirm} disabled={saving}>
                 <Icon name="check" size={16} />
-                {isEditing ? 'Konfirmasi & simpan' : 'Finalisasi & buat invoice'}
-              </SubmitButton>
+                {saving ? 'Menyimpan…' : isEditing ? 'Konfirmasi & simpan' : 'Finalisasi & buat invoice'}
+              </button>
             )}
           </div>
         </div>

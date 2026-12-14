@@ -4,15 +4,16 @@ import { useStore } from '../context/StoreContext.jsx'
 import { BRAND } from '../data/brand.js'
 import { PUBLIC_PATHS as P, DASHBOARD_PATHS as D } from '../routes/paths.js'
 
-// Pintu utama. Halaman paket sengaja tidak ditampilkan di menu karena
-// linknya dibagikan admin lewat chat WhatsApp.
+// Empat pintu utama; semua halaman kategori tetap tersedia lewat submenu Layanan.
 const NAV_LINKS = [
   { label: 'Beranda', to: P.home },
   { label: 'Acara', to: P.projects },
+  { label: 'Paket', to: P.packages },
+  { label: 'Layanan', to: P.categories },
 ]
 
 export default function GlobalNav() {
-  const { auth } = useStore()
+  const { auth, categories } = useStore()
   const [open, setOpen] = useState(false)
   const [compact, setCompact] = useState(false)
   const location = useLocation()
@@ -51,10 +52,24 @@ export default function GlobalNav() {
 
         <ul id="globalnav-menu" className={`gnav__menu${open ? ' is-open' : ''}`}>
           {NAV_LINKS.map((l) => (
-            <li key={l.label}>
+            <li key={l.label} className={l.label === 'Layanan' ? 'gnav__services' : undefined}>
               <NavLink to={l.to} end={l.to === P.home}>
                 {l.label}
               </NavLink>
+              {l.label === 'Layanan' && (
+                <ul className="gnav__submenu" aria-label="Daftar layanan">
+                  <li>
+                    <NavLink to={P.categories} end>
+                      Semua booth
+                    </NavLink>
+                  </li>
+                  {categories.map((category) => (
+                    <li key={category.slug}>
+                      <NavLink to={`${P.categories}/${category.slug}`}>{category.label}</NavLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
           <li className="gnav__sep" aria-hidden="true" />

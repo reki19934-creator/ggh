@@ -1,11 +1,22 @@
-/* @part dashboard-late.css — late dashboard layout and responsive rules (original lines 5804-6204). */
+/* @part dashboard-late.css — late dashboard layout, dark body fix, final dark badge map and responsive rules (original lines 5804-6204). */
 
 /* ---------- dashboard: susunan, kartu ringkas, dan tabel seragam ---------- */
+
+/* Aturan publik `body` memakai warna cream; mode gelap harus kembali ke token
+   dashboard supaya teks tidak gelap di atas latar gelap. */
+[data-theme="dark"] body {
+  background: var(--bg);
+  color: var(--text);
+}
 
 .dash__user {
   flex-direction: row;
   align-items: center;
   gap: 12px;
+}
+
+.dash__mobile-menu {
+  display: none;
 }
 
 .dash__avatar {
@@ -132,7 +143,7 @@
 .bar-track {
   block-size: 8px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--text) 10%, var(--bg));
+  background: color-mix(in srgb, var(--text) 10%, transparent);
   overflow: hidden;
 }
 
@@ -229,12 +240,10 @@
   color: var(--text);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .quick-card:hover {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 6%, var(--bg));
-    text-decoration: none;
-  }
+.quick-card:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+  text-decoration: none;
 }
 
 .quick-card strong {
@@ -311,9 +320,22 @@
   min-inline-size: 20px;
   padding-inline: 5px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--text) 10%, var(--bg));
+  background: color-mix(in srgb, var(--text) 10%, transparent);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .badge--menunggu,
+[data-theme="dark"] .badge--processing,
+[data-theme="dark"] .badge--pending {
+  color: #ffb340;
+}
+
+[data-theme="dark"] .badge--disetujui,
+[data-theme="dark"] .badge--selesai,
+[data-theme="dark"] .badge--paid,
+[data-theme="dark"] .badge--delivered {
+  color: #5ddb81;
 }
 
 .dash__nav-group + .dash__nav-group {
@@ -324,6 +346,32 @@
 
 .dash__nav-group .dash__nav-label {
   margin-block-start: 0;
+}
+
+.service-packages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px 14px;
+}
+
+.service-package {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.service-package input {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+}
+
+@media (max-width: 980px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 700px) {
@@ -341,14 +389,20 @@
     max-inline-size: none;
   }
 
-  .detail-table th {
-    inline-size: 40%;
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  /* Berpindah halaman di ponsel sering & cepat: transisi dipercepat agar
-     terasa langsung merespons, bukan menunggu animasi selesai. */
-  .app--dashboard .page {
-    animation-duration: var(--dur-slow);
+  .detail-modal__head,
+  .detail-modal__body,
+  .detail-modal__actions {
+    padding-inline: 18px;
+  }
+
+  .detail-modal__title,
+  .detail-modal .modal__title {
+    font-size: 19px;
   }
 }
 
@@ -366,6 +420,17 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 12px;
+  }
+
+  .dash__nav-group + .dash__nav-group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .dash__nav-label,
+  .dash__side-note {
+    display: none;
   }
 
   .dash__nav ul {
@@ -425,6 +490,11 @@
     min-block-size: 44px;
     min-inline-size: 44px;
     block-size: auto;
+  }
+
+  .service-packages input[type='checkbox'] {
+    inline-size: 24px;
+    block-size: 24px;
   }
 }
 
@@ -623,13 +693,16 @@
   }
 
   .pf-page .cat-card__body h2,
-  .pf-page .cat-card__body h3 {
+  .pf-page .cat-card__body h3,
+  .pf-page .pkg-card__title {
     font-size: 18px;
   }
 
   .pf-page .page-sub,
+  .pf-page .info-hero__lead,
   .pf-page .cat-card__body p,
-  .pf-page .home-card__desc {
+  .pf-page .home-card__desc,
+  .pf-page .pkg-card__desc {
     font-size: 13px;
     line-height: 1.45;
   }
@@ -650,40 +723,29 @@
     padding: 14px;
   }
 
-  .pf-page .cat-card img {
+  .pf-page .cat-card img,
+  .pf-page .pkg-card__media {
     aspect-ratio: 2 / 1;
   }
 
-  .pf-page--detail .pd-hero__img {
+  .pf-page--detail .pd-hero__img,
+  .pf-page--layanan-detail .info-hero__img {
     aspect-ratio: 16 / 10;
   }
 
+  .pf-page--proyek .section--hero .tile {
+    min-height: 360px;
+  }
 }
 
 @media (max-width: 560px) {
-  .modal {
-    width: calc(100dvw - 16px);
-    max-height: 92dvh;
-    border-radius: 14px;
-  }
-
   .modal__form {
     padding: 12px;
   }
 
-  .modal__form:has(.checkout__dialoghead) {
-    padding-block-start: 0;
-  }
-
-  .checkout__dialoghead {
-    margin-inline: -12px;
-    padding: 12px 12px 10px;
-    margin-block-end: 10px;
-  }
-
   .checkout__dialoghead .modal__title {
-    margin-block-end: 0;
-    font-size: 17px;
+    margin-block-end: 8px;
+    font-size: 18px;
   }
 
   .checkout__form {
@@ -700,7 +762,7 @@
 
   .checkout__form .panel__title {
     margin-block-end: 8px;
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .checkout__form .panel__note {
@@ -708,36 +770,19 @@
     font-size: 12px;
   }
 
-  .checkout__form .field-grid {
-    gap: 10px;
-  }
-
-  .checkout__form .field label {
-    font-size: 12.5px;
-  }
-
-  .checkout__form input,
-  .checkout__form select,
-  .checkout__form textarea {
-    min-height: 42px;
-    padding: 9px 11px;
-    font-size: max(1rem, 14px);
-    border-radius: 9px;
-  }
-
   .bag-list {
     gap: 8px;
   }
 
   .bag-item {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    gap: 6px 10px;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 6px 9px;
   }
 
   .bag-item__img {
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
+    width: 48px;
+    height: 48px;
+    border-radius: 7px;
   }
 
   .bag-item__name,
@@ -898,7 +943,7 @@
     display: none;
   }
 
-  .dash .dash__mobile-menu {
+  .dash__mobile-menu {
     position: relative;
     display: block;
   }
@@ -915,13 +960,6 @@
     color: var(--text);
     cursor: pointer;
     list-style: none;
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .dash__mobile-menu-summary:active {
-    transform: scale(0.97);
   }
 
   .dash__mobile-menu-summary::-webkit-details-marker {
@@ -937,14 +975,14 @@
 
   .dash__mobile-menu-copy > span {
     color: var(--text-secondary);
-    font-size: 10px;
+    font-size: 9px;
     line-height: 1.1;
   }
 
   .dash__mobile-menu-copy strong {
     max-inline-size: 140px;
     overflow: hidden;
-    font-size: 13px;
+    font-size: 11px;
     line-height: 1.2;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -962,23 +1000,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--bg);
-    box-shadow: var(--shadow-pop);
-    transform-origin: top right;
-  }
-
-  /* Panel muncul dari arah tombolnya, bukan mengembang dari tengah. */
-  .dash__mobile-menu[open] .dash__mobile-menu-panel {
-    animation: dash-mobile-menu-in var(--dur-base) var(--ease-out);
-  }
-
-  @keyframes dash-mobile-menu-in {
-    from {
-      transform: translateY(-6px) scale(0.98);
-    }
-
-    to {
-      transform: translateY(0) scale(1);
-    }
+    box-shadow: 0 16px 40px rgb(0 0 0 / 16%);
   }
 
   .dash__mobile-nav {
@@ -990,7 +1012,7 @@
   .dash__mobile-nav-group .dash__nav-label {
     display: block;
     margin: 0 0 5px 8px;
-    font-size: 10px;
+    font-size: 9px;
   }
 
   .dash__mobile-nav-group ul {
@@ -1000,10 +1022,10 @@
   }
 
   .dash__mobile-nav .dash__link {
-    min-block-size: 40px;
+    min-block-size: 38px;
     padding: 7px 8px;
     border-radius: 6px;
-    font-size: 12.5px;
+    font-size: 11px;
     line-height: 1.25;
     text-align: start;
   }
@@ -1017,16 +1039,18 @@
     padding-block-start: 10px;
     border-block-start: 1px solid var(--border);
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: 10px;
   }
 
+  .dash__mobile-menu-footer .dash__signout,
   .dash__mobile-menu-footer .btn {
+    display: inline-flex;
     flex: none;
     width: auto;
     min-block-size: 36px;
     margin: 0;
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .dash .date-range {
@@ -1570,6 +1594,10 @@
 
   .dash .mini-stat span {
     font-size: 10px;
+  }
+
+  .dash .mini-stat strong {
+    font-size: 13px;
   }
 
   .dash .filter-bar {

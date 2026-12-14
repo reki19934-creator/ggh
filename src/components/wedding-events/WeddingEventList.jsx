@@ -47,7 +47,7 @@ export default function WeddingEventList({
         <ul className="wedding-event-admin__list">
           {visibleEvents.map((eventPage) => {
             const publicUrl = `${window.location.origin}${eventPath(eventPage.slug)}`
-            const waText = `Halo ${eventPage.groom_name} & ${eventPage.bride_name}, berikut tautan galeri foto & video acara Anda dari Masa Poto:\n${publicUrl}`
+            const waText = `Halo ${eventPage.groom_name} & ${eventPage.bride_name}, berikut tautan galeri foto & video acara Anda dari Waktu Foto:\n${publicUrl}`
             return (
               <li className="wedding-event-admin__item" key={eventPage.id}>
                 <div className="wedding-event-admin__info">

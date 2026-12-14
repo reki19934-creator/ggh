@@ -7,7 +7,7 @@
   gap: 6px;
   min-block-size: 36px;
   padding: 7px 14px;
-  border: 1px solid var(--accent);
+  border: 1px solid transparent;
   border-radius: 8px;
   background: var(--accent);
   color: #fff;
@@ -17,18 +17,16 @@
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;
-  box-shadow: 0 1px 2px #cfddfb;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.22);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .btn:hover {
-    background: var(--accent-hover);
-    color: #fff;
-    text-decoration: none;
-    box-shadow: 0 4px 10px -4px #9db9f6;
-    transform: none;
-  }
+.dash .btn:hover {
+  background: var(--accent-hover);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 4px 10px -4px rgba(37, 99, 235, 0.45);
+  transform: none;
 }
 
 .dash .btn:active {
@@ -36,9 +34,7 @@
 }
 
 .dash .btn:disabled {
-  background: #cbd5e1;
-  border-color: #cbd5e1;
-  color: #ffffff;
+  opacity: 0.5;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -47,31 +43,27 @@
   border-color: var(--border);
   background: var(--bg);
   color: #334155;
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .btn--ghost:hover {
-    border-color: #cbd5e1;
-    background: var(--bg-secondary);
-    color: var(--text);
-    box-shadow: none;
-  }
+.dash .btn--ghost:hover {
+  border-color: #cbd5e1;
+  background: var(--bg-secondary);
+  color: var(--text);
+  box-shadow: none;
 }
 
 .dash .btn--danger {
   border-color: var(--danger);
   background: var(--danger);
   color: #fff;
-  box-shadow: 0 1px 2px #f7cfcf;
+  box-shadow: 0 1px 2px rgba(220, 38, 38, 0.22);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .btn--danger:hover {
-    border-color: #b91c1c;
-    background: #b91c1c;
-    color: #fff;
-  }
+.dash .btn--danger:hover {
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #fff;
 }
 
 .dash .btn--sm {
@@ -113,7 +105,7 @@
   white-space: nowrap;
   text-decoration: none;
   box-shadow: none;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .dash .icon-action svg,
@@ -127,130 +119,76 @@
   color: currentColor;
 }
 
-/* Di perangkat sentuh, perbesar tombol aksi tabel agar mencapai target 44px
-   (WCAG 2.5.5). Ukuran visual 14px tetap, hanya area sentuh yang membesar. */
-@media (pointer: coarse) {
-  .dash .icon-action,
-  .dash .btn-box-read,
-  .dash .btn-box-edit,
-  .dash .btn-box-delete,
-  .dash .btn-box-wa,
-  .dash .btn-box-add {
-    inline-size: var(--target-size);
-    block-size: var(--target-size);
-    min-inline-size: var(--target-size);
-    min-block-size: var(--target-size);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .dash .icon-action:hover,
-  .dash .btn-box-read:hover,
-  .dash .btn-box-edit:hover,
-  .dash .btn-box-delete:hover,
-  .dash .btn-box-wa:hover,
-  .dash .btn-box-add:hover {
-    text-decoration: none;
-    transform: none;
-  }
+.dash .icon-action:hover,
+.dash .btn-box-read:hover,
+.dash .btn-box-edit:hover,
+.dash .btn-box-delete:hover,
+.dash .btn-box-wa:hover,
+.dash .btn-box-add:hover {
+  text-decoration: none;
+  transform: none;
 }
 
 /* Baca / detail / invoice — biru. */
 .dash .icon-action,
 .dash .btn-box-read {
-  border-color: var(--action-blue-border);
-  background: var(--action-blue-bg);
-  color: var(--action-blue-fg);
+  border-color: #dbeafe;
+  background: #eff6ff;
+  color: #2563eb;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .icon-action:hover,
-  .dash .btn-box-read:hover {
-    border-color: var(--action-blue-border-hover);
-    background: var(--action-blue-bg-hover);
-    color: var(--action-blue-fg-hover);
-  }
+.dash .icon-action:hover,
+.dash .btn-box-read:hover {
+  border-color: #bfdbfe;
+  background: #dbeafe;
+  color: #1d4ed8;
 }
 
 /* Ubah — amber. */
 .dash .btn-box-edit,
 .dash .icon-action--edit {
-  border-color: var(--action-amber-border);
-  background: var(--action-amber-bg);
-  color: var(--action-amber-fg);
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #b45309;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .btn-box-edit:hover,
-  .dash .icon-action--edit:hover {
-    border-color: var(--action-amber-border-hover);
-    background: var(--action-amber-bg-hover);
-    color: var(--action-amber-fg-hover);
-  }
+.dash .btn-box-edit:hover,
+.dash .icon-action--edit:hover {
+  border-color: #fcd34d;
+  background: #fef3c7;
+  color: #92400e;
 }
 
 /* Hapus / batal — merah. */
 .dash .btn-box-delete,
 .dash .icon-action--danger {
-  border-color: var(--action-red-border);
-  background: var(--action-red-bg);
-  color: var(--action-red-fg);
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .btn-box-delete:hover,
-  .dash .icon-action--danger:hover {
-    border-color: var(--action-red-border-hover);
-    background: var(--action-red-bg-hover);
-    color: var(--action-red-fg-hover);
-  }
+.dash .btn-box-delete:hover,
+.dash .icon-action--danger:hover {
+  border-color: #fca5a5;
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 /* WhatsApp / tambah / setujui — hijau. */
 .dash .btn-box-wa,
 .dash .btn-box-add,
 .dash .icon-action--primary {
-  border-color: var(--action-green-border);
-  background: var(--action-green-bg);
-  color: var(--action-green-fg);
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #059669;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .btn-box-wa:hover,
-  .dash .btn-box-add:hover,
-  .dash .icon-action--primary:hover {
-    border-color: var(--action-green-border-hover);
-    background: var(--action-green-bg-hover);
-    color: var(--action-green-fg-hover);
-  }
-}
-
-/* In-row actions use solid fills with fewer hues to reduce repeated color noise. */
-.dash .table-actions {
-  --action-blue-bg: #2563eb;
-  --action-blue-border: #2563eb;
-  --action-blue-fg: #ffffff;
-  --action-blue-bg-hover: #1d4ed8;
-  --action-blue-border-hover: #1d4ed8;
-  --action-blue-fg-hover: #ffffff;
-  --action-amber-bg: #2563eb;
-  --action-amber-border: #2563eb;
-  --action-amber-fg: #ffffff;
-  --action-amber-bg-hover: #1d4ed8;
-  --action-amber-border-hover: #1d4ed8;
-  --action-amber-fg-hover: #ffffff;
-  --action-red-bg: #dc2626;
-  --action-red-border: #dc2626;
-  --action-red-fg: #ffffff;
-  --action-red-bg-hover: #b91c1c;
-  --action-red-border-hover: #b91c1c;
-  --action-red-fg-hover: #ffffff;
-  --action-green-bg: #047857;
-  --action-green-border: #047857;
-  --action-green-fg: #ffffff;
-  --action-green-bg-hover: #065f46;
-  --action-green-border-hover: #065f46;
-  --action-green-fg-hover: #ffffff;
+.dash .btn-box-wa:hover,
+.dash .btn-box-add:hover,
+.dash .icon-action--primary:hover {
+  border-color: #6ee7b7;
+  background: #d1fae5;
+  color: #047857;
 }
 
 .dash .link-btn {
@@ -313,16 +251,7 @@
   font-size: 13.5px;
   line-height: 1.4;
   box-shadow: none;
-  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-}
-
-/* Cegah iOS Safari auto-zoom saat fokus input (< 16px memicu zoom). */
-@media (pointer: coarse) {
-  .dash input:not([type='checkbox']):not([type='radio']):not([type='file']),
-  .dash select,
-  .dash textarea {
-    font-size: 16px;
-  }
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .dash textarea {
@@ -330,27 +259,19 @@
   resize: vertical;
 }
 
-.dash input:not([type='checkbox']):not([type='radio']):not([type='file']):focus:not(:focus-visible),
-.dash select:focus:not(:focus-visible),
-.dash textarea:focus:not(:focus-visible) {
+.dash input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
+.dash select:focus,
+.dash textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, var(--bg));
-}
-
-/* Fokus keyboard: outline 2px dari `.dash :focus-visible` + ring yang lebih tegas. */
-.dash input:not([type='checkbox']):not([type='radio']):not([type='file']):focus-visible,
-.dash select:focus-visible,
-.dash textarea:focus-visible {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, var(--bg));
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .dash input:user-invalid,
 .dash select:user-invalid,
 .dash textarea:user-invalid {
   border-color: var(--danger);
-  box-shadow: 0 0 0 3px #fce9e9;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
 }
 
 .dash input::placeholder,

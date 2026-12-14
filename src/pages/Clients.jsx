@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useStore } from '../context/StoreContext.jsx'
 import DataTable from '../components/DataTable.jsx'
 import DateRangeFilter from '../components/DateRangeFilter.jsx'
+import DetailDialog from '../components/DetailDialog.jsx'
 import DetailButton from '../components/DetailButton.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import { useFeedback } from '../components/FeedbackProvider.jsx'
+import Field from '../components/Field.jsx'
 import FilterBar from '../components/FilterBar.jsx'
 import FilterToolbar from '../components/FilterToolbar.jsx'
 import IconAction from '../components/IconAction.jsx'
@@ -13,29 +14,34 @@ import MiniStats from '../components/MiniStats.jsx'
 import PageHead from '../components/PageHead.jsx'
 import SearchField from '../components/SearchField.jsx'
 import TableActions from '../components/TableActions.jsx'
-import ClientBillChatModal from '../components/clients/ClientBillChatModal.jsx'
-import { phoneKey } from '../utils/clientUtils.jsx'
+import ClientFormModal from '../components/clients/ClientFormModal.jsx'
+import SettlementModal from '../components/clients/SettlementModal.jsx'
+import {
+  EMPTY_CLIENT,
+  buildClientDetailSections,
+  newClientId,
+  phoneKey,
+} from '../components/clients/clientUtils.jsx'
 import usePageTitle from '../hooks/usePageTitle.js'
 import { formatPrice } from '../data/products.js'
 import { orderFinance } from '../data/dashboard.js'
-import { DASHBOARD_PATHS as D, dashboardDetailPath, dashboardFormPath } from '../routes/paths.js'
+import { waLink } from '../data/brand.js'
+import { DASHBOARD_PATHS as D, dashboardPath, orderInvoicePath } from '../routes/paths.js'
 import { downloadCsv } from '../utils/csvExport.js'
 import { dateOf, inDateRange, todayISO } from '../utils/filters.js'
-
-// Tab tabel klien. "Pengantin bulan ini" memakai tanggal acara, "Aktif" pesanan
-// yang masih berjalan, "Selesai" pesanan tuntas, "Belum lunas" sisa pembayaran.
-const CLIENT_TABS = ['Semua', 'Pengantin bulan ini', 'Aktif', 'Selesai', 'Belum lunas']
-const ACTIVE_ORDER_STATUSES = ['Menunggu', 'Disetujui']
-const FINISHED_ORDER_STATUSES = ['Selesai']
-const CLOSED_ORDER_STATUSES = ['Ditolak', 'Dibatalkan']
+import { fileToProofDataUrl } from '../utils/imageUpload.js'
 
 export default function Clients() {
-  const { clients, orders, deleteClient, settings } = useStore()
-  const { confirm, notify } = useFeedback()
-  const [billFor, setBillFor] = useState(null)
+  const { clients, orders, saveClient, deleteClient, settleOrder, profile } = useStore()
+  const [draft, setDraft] = useState(null)
+  const [editingId, setEditingId] = useState(null)
+  const [detail, setDetail] = useState(null)
+  const [settlementOpen, setSettlementOpen] = useState(false)
+  const [settlementDraft, setSettlementDraft] = useState(null)
+  const [settlementError, setSettlementError] = useState('')
   const [query, setQuery] = useState('')
   const [range, setRange] = useState({ from: '', to: '' })
-  const [tab, setTab] = useState('Semua')
+  const [orderFilter, setOrderFilter] = useState('Semua')
   const navigate = useNavigate()
 
   usePageTitle('Kelola klien')
@@ -55,46 +61,14 @@ export default function Clients() {
     return latest || dateOf(client, todayISO())
   }
 
-  function unsettledOrders(client) {
-    return relatedOrders(client).filter(
-      (order) =>
-        !CLOSED_ORDER_STATUSES.includes(order.status) && orderFinance(order).remaining > 0,
-    )
-  }
-
-  function clientOutstanding(client) {
-    return unsettledOrders(client).reduce(
-      (sum, order) => sum + orderFinance(order).remaining,
-      0,
-    )
-  }
-
-  function hasOrderStatus(client, statuses) {
-    return relatedOrders(client).some((order) => statuses.includes(order.status))
-  }
-
-  function isEventThisMonth(client) {
-    const month = todayISO().slice(0, 7)
-    const dates = [
-      client.tanggalAcara,
-      ...relatedOrders(client).map((order) => order.customer?.tanggalAcara),
-    ].filter(Boolean)
-    return dates.some((date) => String(date).slice(0, 7) === month)
-  }
-
-  const tabMatches = {
-    'Pengantin bulan ini': isEventThisMonth,
-    Aktif: (client) => hasOrderStatus(client, ACTIVE_ORDER_STATUSES),
-    Selesai: (client) => hasOrderStatus(client, FINISHED_ORDER_STATUSES),
-    'Belum lunas': (client) => clientOutstanding(client) > 0,
-  }
-  const tabCount = (option) =>
-    option === 'Semua' ? clients.length : clients.filter(tabMatches[option]).length
-
   const visible = clients.filter((client) => {
     const text = `${client.name} ${client.phone} ${client.email ?? ''}`.toLowerCase()
-    const matchesTab = tab === 'Semua' || tabMatches[tab](client)
-    return matchesTab && inDateRange(clientDate(client), range) && text.includes(query.toLowerCase())
+    const hasOrders = relatedOrders(client).length > 0
+    const matchesStatus =
+      orderFilter === 'Semua' ||
+      (orderFilter === 'Pernah memesan' && hasOrders) ||
+      (orderFilter === 'Belum memesan' && !hasOrders)
+    return matchesStatus && inDateRange(clientDate(client), range) && text.includes(query.toLowerCase())
   })
   const withOrders = clients.filter((client) => relatedOrders(client).length > 0).length
   const totalValue = clients.reduce(
@@ -117,36 +91,16 @@ export default function Clients() {
         </div>
       ),
     },
-    { key: 'phone', label: 'WhatsApp', render: (client) => client.phone || '—' },
-    { key: 'email', label: 'Email', render: (client) => client.email || '—' },
+    { key: 'phone', label: 'WhatsApp', render: (client) => client.phone || 'â€”' },
+    { key: 'email', label: 'Email', render: (client) => client.email || 'â€”' },
     { key: 'orders', label: 'Pesanan', render: (client) => relatedOrders(client).length },
-    {
-      key: 'tagihan',
-      label: 'Tagihan',
-      render: (client) => {
-        const outstanding = clientOutstanding(client)
-        if (outstanding <= 0) return <span className="badge badge--selesai">Lunas</span>
-        return <span className="badge badge--menunggu">{formatPrice(outstanding)}</span>
-      },
-    },
     {
       key: 'action',
       label: 'Aksi',
       render: (client) => (
         <TableActions>
-          <DetailButton to={dashboardDetailPath(D.clients, client.id)} />
-          {clientOutstanding(client) > 0 && (
-            <IconAction
-              icon="whatsapp"
-              label="Tagih via WhatsApp"
-              onClick={() => setBillFor(client)}
-            />
-          )}
-          <IconAction
-            icon="edit"
-            label="Ubah klien"
-            onClick={() => navigate(dashboardFormPath('klien', client.id))}
-          />
+          <DetailButton onClick={() => setDetail(client)} />
+          <IconAction icon="edit" label="Ubah klien" onClick={() => openEdit(client)} />
           <IconAction
             icon="trash"
             label="Hapus klien"
@@ -158,19 +112,115 @@ export default function Clients() {
     },
   ]
 
-  async function handleDelete(client) {
-    const ok = await confirm({
-      title: 'Hapus klien?',
-      description: `Klien “${client.name}” akan dihapus. Pesanan yang sudah ada tidak berubah.`,
-      confirmLabel: 'Hapus',
-      tone: 'danger',
+  function openNew() {
+    setEditingId(null)
+    setDraft({ ...EMPTY_CLIENT })
+  }
+
+  function openEdit(client) {
+    setEditingId(client.id)
+    setDraft({ ...EMPTY_CLIENT, ...client })
+  }
+
+  function closeDialog() {
+    setEditingId(null)
+    setDraft(null)
+  }
+
+  function handleSave(event) {
+    event.preventDefault()
+    const name = draft.name.trim()
+    const phone = draft.phone.trim()
+    if (!name || !phone) return
+    saveClient({
+      ...draft,
+      id: editingId ?? newClientId(),
+      name,
+      phone,
+      createdAt: draft.createdAt || todayISO(),
+      updatedAt: todayISO(),
+      email: draft.email.trim(),
+      address: draft.address.trim(),
+      notes: draft.notes.trim(),
     })
-    if (!ok) return
-    try {
-      await deleteClient(client.id)
-    } catch (deleteError) {
-      notify(deleteError.message || 'Klien gagal dihapus.', { tone: 'error' })
+    closeDialog()
+  }
+
+  function handleDelete(client) {
+    if (window.confirm(`Hapus klien â€œ${client.name}â€? Pesanan yang sudah ada tidak berubah.`)) {
+      deleteClient(client.id)
+      setDetail(null)
     }
+  }
+
+  const detailOrders = detail
+    ? relatedOrders(detail)
+        .slice()
+        .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
+    : []
+
+  const activeDetailOrders = detailOrders.filter(
+    (order) => order.status !== 'Ditolak' && order.status !== 'Dibatalkan',
+  )
+  const detailFinance = activeDetailOrders.reduce(
+    (acc, order) => {
+      const money = orderFinance(order)
+      acc.total += money.total
+      acc.dp += money.dp
+      acc.remaining += money.remaining
+      return acc
+    },
+    { total: 0, dp: 0, remaining: 0 },
+  )
+  const latestInvoiceOrder = activeDetailOrders[0]
+
+  function openSettlement(order) {
+    if (!order) return
+    setSettlementDraft({
+      orderId: order.id,
+      amount: orderFinance(order).remaining,
+      date: todayISO(),
+      proof: null,
+      proofName: '',
+    })
+    setSettlementError('')
+    setSettlementOpen(true)
+  }
+
+  async function handleSettlementProof(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      const { dataUrl } = await fileToProofDataUrl(file)
+      setSettlementDraft((prev) => ({ ...prev, proof: dataUrl, proofName: file.name }))
+      setSettlementError('')
+    } catch (cause) {
+      setSettlementError(cause?.message || 'Bukti transfer gagal diproses.')
+    }
+  }
+
+  async function handleSettlementSubmit(event) {
+    event.preventDefault()
+    if (!settlementDraft?.proof) {
+      setSettlementError('Unggah bukti transfer pelunasan.')
+      return
+    }
+    const amount = Number(settlementDraft.amount) || 0
+    if (amount <= 0) {
+      setSettlementError('Nominal pelunasan harus lebih dari Rp0.')
+      return
+    }
+    const saved = await settleOrder(
+      settlementDraft.orderId,
+      { amount, date: settlementDraft.date, proof: settlementDraft.proof },
+      profile.name,
+    )
+    if (!saved) {
+      setSettlementError('Pelunasan gagal disimpan. Coba lagi.')
+      return
+    }
+    setSettlementOpen(false)
+    setSettlementDraft(null)
   }
 
   function handleExportCsv() {
@@ -199,9 +249,9 @@ export default function Clients() {
             <button type="button" className="btn btn--ghost" onClick={handleExportCsv}>
               Ekspor CSV
             </button>
-            <Link className="btn" to={dashboardFormPath('klien')}>
+            <button type="button" className="btn" onClick={openNew}>
               Tambah klien
-            </Link>
+            </button>
           </div>
         }
       />
@@ -229,19 +279,21 @@ export default function Clients() {
 
         <DateRangeFilter idPrefix="c" from={range.from} to={range.to} onChange={setRange} />
 
-        <div className="quick-filters" role="group" aria-label="Tab klien">
-          {CLIENT_TABS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              className={`chip${tab === option ? ' chip--active' : ''}`}
-              aria-pressed={tab === option}
-              onClick={() => setTab(option)}
+        <FilterBar label="Filter pesanan klien">
+          <Field id="c-order-filter" label="Status pesanan">
+            <select
+              id="c-order-filter"
+              value={orderFilter}
+              onChange={(event) => setOrderFilter(event.target.value)}
             >
-              {option} <span className="chip__count">{tabCount(option)}</span>
-            </button>
-          ))}
-        </div>
+              {['Semua', 'Pernah memesan', 'Belum memesan'].map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </FilterBar>
       </FilterToolbar>
 
       {clients.length === 0 ? (
@@ -249,9 +301,9 @@ export default function Clients() {
           title="Belum ada klien."
           description="Tambahkan klien atau buat pesanan agar kontak tersimpan otomatis."
           action={
-            <Link className="btn btn--sm" to={dashboardFormPath('klien')}>
+            <button type="button" className="btn btn--sm" onClick={openNew}>
               Tambah klien
-            </Link>
+            </button>
           }
         />
       ) : (
@@ -260,19 +312,60 @@ export default function Clients() {
           columns={columns}
           rows={visible}
           total={clients.length}
-          sortable
-          pageSize={20}
           emptyTitle="Tidak ada klien yang cocok."
           emptyDescription="Ubah kata kunci untuk melihat klien lain."
         />
       )}
 
-      <ClientBillChatModal
-        open={Boolean(billFor)}
-        client={billFor}
-        orders={billFor ? unsettledOrders(billFor) : []}
-        settings={settings}
-        onClose={() => setBillFor(null)}
+      <ClientFormModal
+        draft={draft}
+        editingId={editingId}
+        onClose={closeDialog}
+        onSave={handleSave}
+        onChange={setDraft}
+      />
+
+      <SettlementModal
+        open={settlementOpen}
+        draft={settlementDraft}
+        error={settlementError}
+        orders={activeDetailOrders}
+        onClose={() => setSettlementOpen(false)}
+        onChange={setSettlementDraft}
+        onProofChange={handleSettlementProof}
+        onSubmit={handleSettlementSubmit}
+      />
+
+      <DetailDialog
+        open={Boolean(detail)}
+        title={detail?.name ?? ''}
+        eyebrow="Detail klien"
+        onClose={() => setDetail(null)}
+        sections={buildClientDetailSections(detail, detailOrders, activeDetailOrders, detailFinance)}
+        actions={[
+          ...(latestInvoiceOrder
+            ? [
+                {
+                  label: 'Invoice terbaru',
+                  onClick: () => navigate(orderInvoicePath(latestInvoiceOrder.id)),
+                },
+                { label: 'Catat pelunasan', onClick: () => openSettlement(latestInvoiceOrder) },
+              ]
+            : []),
+          { label: 'Buka keuangan', onClick: () => navigate(dashboardPath(D.finance)) },
+          ...(detail?.phone
+            ? [
+                {
+                  label: 'Chat WhatsApp',
+                  onClick: () =>
+                    window.open(
+                      waLink(`Halo ${detail.name}, saya ingin bertanya tentang layanan.`),
+                      '_blank',
+                    ),
+                },
+              ]
+            : []),
+        ]}
       />
     </div>
   )

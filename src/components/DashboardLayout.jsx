@@ -1,53 +1,42 @@
 import { Suspense, useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate, useRoutes } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../context/StoreContext.jsx'
 import Icon from './Icon.jsx'
-import ModalShell, { ModalCloseButton } from './ModalShell.jsx'
-import { dashboardRoutes } from '../routes/dashboardRoutes.jsx'
-import {
-  DASHBOARD_PATHS as D,
-  PUBLIC_PATHS as P,
-  dashboardModalBackgroundPath,
-  dashboardPath,
-  isDashboardModalPath,
-} from '../routes/paths.js'
+import { DASHBOARD_PATHS as D, PUBLIC_PATHS as P, dashboardPath } from '../routes/paths.js'
 
-// Tiap jenis konten punya menu sendiri: paket dan Acara tidak digabung.
-// `icon` merujuk ke nama di src/assets/icons.js.
+// Tiap jenis konten punya menu sendiri: layanan, paket, dan Acara tidak digabung.
 const NAV_GROUPS = [
   {
     label: 'Menu utama',
     items: [
-      { label: 'Ringkasan', to: D.root, end: true, icon: 'grid' },
-      { label: 'Pesanan', to: D.orders, pending: true, icon: 'bag' },
+      { label: 'Ringkasan', to: D.root, end: true },
+      { label: 'Pesanan', to: D.orders, pending: true },
     ],
   },
   {
     label: 'Data & keuangan',
     items: [
-      { label: 'Leads', to: D.leads, icon: 'filter' },
-      { label: 'Klien', to: D.clients, icon: 'users' },
-      { label: 'Keuangan', to: D.finance, icon: 'wallet' },
-      { label: 'Promo', to: D.promos, icon: 'tag' },
-      { label: 'Kalender', to: D.calendar, icon: 'calendar' },
+      { label: 'Klien', to: D.clients },
+      { label: 'Keuangan', to: D.finance },
+      { label: 'Kalender', to: D.calendar },
     ],
   },
   {
     label: 'Kelola konten',
     items: [
-      { label: 'Kelola paket', to: D.packages, icon: 'box' },
-      { label: 'Katalog paket', to: D.catalog, icon: 'image' },
-      { label: 'Kelola Acara', to: D.projects, icon: 'film' },
-      { label: 'Link Acara Pengantin', to: D.eventLinks, icon: 'link' },
-      { label: 'Linktree', to: D.linktree, icon: 'link' },
-      { label: 'Template', to: D.templates, icon: 'message' },
+      { label: 'Layanan', to: D.services },
+      { label: 'Kelola paket', to: D.packages },
+      { label: 'Kelola Acara', to: D.projects },
+      { label: 'Link Acara Pengantin', to: D.eventLinks },
+      { label: 'Linktree', to: D.linktree },
+      { label: 'Template', to: D.templates },
     ],
   },
   {
     label: 'Akun',
     items: [
-      { label: 'Profil', to: D.profile, icon: 'user' },
-      { label: 'Pengaturan', to: D.settings, icon: 'settings' },
+      { label: 'Profil', to: D.profile },
+      { label: 'Pengaturan', to: D.settings },
     ],
   },
 ]
@@ -65,8 +54,7 @@ function DashboardNavGroups({ groupClassName, pending, onNavigate }) {
               end={section.end}
               onClick={onNavigate}
             >
-              <Icon name={section.icon} size={16} className="dash__link-icon" />
-              <span className="dash__link-label">{section.label}</span>
+              {section.label}
               {section.pending && pending > 0 && (
                 <span className="count-badge">{pending}</span>
               )}
@@ -83,20 +71,6 @@ export default function DashboardLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const mobileMenuRef = useRef(null)
-  const isModalRoute = isDashboardModalPath(location.pathname)
-  const backgroundLocationRef = useRef(
-    isModalRoute
-      ? {
-          ...location,
-          pathname: dashboardModalBackgroundPath(location.pathname),
-          search: '',
-          hash: '',
-        }
-      : location,
-  )
-  if (!isModalRoute) backgroundLocationRef.current = location
-  const backgroundPage = useRoutes(dashboardRoutes, backgroundLocationRef.current ?? undefined)
-  const showModalRoute = isModalRoute
   const pending = settings.notifications
     ? orders.filter((order) => order.status === 'Menunggu').length
     : 0
@@ -126,12 +100,8 @@ export default function DashboardLayout() {
     .toUpperCase()
 
   return (
-    <div className="app app--dashboard">
-      <a className="skip-link" href="#main">
-        Lompat ke konten
-      </a>
-      <div className="dash">
-        <aside className="dash__side" aria-label="Dashboard">
+    <div className="dash">
+      <aside className="dash__side" aria-label="Dashboard">
         <div className="dash__user">
           <span className="dash__avatar" aria-hidden="true">
             {initials}
@@ -177,7 +147,7 @@ export default function DashboardLayout() {
         </button>
       </aside>
 
-      <main id="main" className="dash__content">
+      <div className="dash__content">
         <Suspense
           fallback={
             <div className="page">
@@ -185,24 +155,8 @@ export default function DashboardLayout() {
             </div>
           }
         >
-          {showModalRoute ? backgroundPage : <Outlet />}
-          {showModalRoute && (
-            <ModalShell
-              open
-              resetScrollKey={location.pathname}
-              title="Detail atau formulir"
-              className="route-modal"
-              wide
-              onClose={() => navigate(backgroundLocationRef.current)}
-            >
-              <div className="route-modal__close">
-                <ModalCloseButton onClick={() => navigate(backgroundLocationRef.current)} />
-              </div>
-              <Outlet />
-            </ModalShell>
-          )}
+          <Outlet />
         </Suspense>
-      </main>
       </div>
     </div>
   )

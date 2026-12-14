@@ -31,16 +31,14 @@
   color: var(--accent);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .icon-action:hover {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    border-color: var(--accent);
-    color: var(--accent);
-    text-decoration: none;
-  }
+.icon-action:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
 }
 
 .icon-action:focus-visible {
@@ -53,12 +51,10 @@
   border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .icon-action--danger:hover {
-    background: color-mix(in srgb, var(--danger) 12%, transparent);
-    border-color: var(--danger);
-    color: var(--danger);
-  }
+.icon-action--danger:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .icon-action--primary {
@@ -82,6 +78,19 @@
 
 .search-input input {
   padding-inline-start: 34px;
+}
+
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .page-head__actions {
+    inline-size: 100%;
+  }
 }
 
 /* Tabel: lebar penuh area dashboard + garis grid yang konsisten di tema terang/gelap. */
@@ -283,10 +292,8 @@
   cursor: pointer;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .cal-day:hover {
-    border-color: var(--accent);
-  }
+.cal-day:hover {
+  border-color: var(--accent);
 }
 
 .cal-day--muted {
@@ -408,325 +415,5 @@
 
   .cal-day__dots .cal-dot:nth-child(n + 3) {
     display: none;
-  }
-}
-
-/* ==========================================================================
-   Hero Slider Component
-   ========================================================================== */
-
-.hero-slider {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--bg-secondary);
-}
-
-.hero-slider__slides {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-}
-
-.hero-slider__slide {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease-out);
-}
-
-.hero-slider__slide--active {
-  opacity: 1;
-  z-index: 1;
-}
-
-.hero-slider__image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero-slider__overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(0 0 0 / 60%), transparent);
-  display: flex;
-  align-items: flex-end;
-  padding: 24px;
-  color: #fff;
-}
-
-.hero-slider__nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 90%);
-  color: var(--text);
-  cursor: pointer;
-  transition: background var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hero-slider__nav:hover {
-    background: #fff;
-    transform: translateY(-50%) scale(1.1);
-  }
-}
-
-.hero-slider__nav:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.hero-slider__nav--prev {
-  left: 12px;
-}
-
-.hero-slider__nav--next {
-  right: 12px;
-}
-
-.hero-slider__dots {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  z-index: 2;
-}
-
-.hero-slider__dot {
-  width: 10px;
-  height: 10px;
-  border: none;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 50%);
-  cursor: pointer;
-  transition: background var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hero-slider__dot:hover {
-    background: rgb(255 255 255 / 80%);
-  }
-}
-
-.hero-slider__dot--active {
-  background: #fff;
-  transform: scale(1.2);
-}
-
-.hero-slider__dot:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.hero-slider__content {
-  padding: 16px;
-  background: var(--bg-secondary);
-}
-
-@media (max-width: 640px) {
-  .hero-slider__slides {
-    aspect-ratio: 4 / 3;
-  }
-
-  .hero-slider__nav {
-    width: 36px;
-    height: 36px;
-  }
-
-  .hero-slider__nav--prev {
-    left: 8px;
-  }
-
-  .hero-slider__nav--next {
-    right: 8px;
-  }
-
-  .hero-slider__dot {
-    width: 8px;
-    height: 8px;
-  }
-
-  .hero-slider__overlay {
-    padding: 16px;
-  }
-}
-
-/* ==========================================================================
-   File Upload Component
-   ========================================================================== */
-
-.file-upload {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.file-upload__dropzone {
-  position: relative;
-  padding: 32px;
-  border: 2px dashed var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-secondary);
-  text-align: center;
-  cursor: pointer;
-  transition: border-color var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .file-upload__dropzone:hover {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 5%, var(--bg-secondary));
-  }
-}
-
-.file-upload__dropzone--uploading {
-  pointer-events: none;
-  opacity: 0.6;
-}
-
-.file-upload__input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.file-upload__label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  color: var(--text);
-}
-
-.file-upload__icon {
-  color: var(--text-secondary);
-}
-
-.file-upload__hint {
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.file-upload__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.file-upload__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-}
-
-.file-upload__item-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-
-.file-upload__item-name {
-  font-size: 14px;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.file-upload__item-size {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.file-upload__item-remove {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-left: 8px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .file-upload__item-remove:hover {
-    background: color-mix(in srgb, var(--danger) 10%, transparent);
-    color: var(--danger);
-  }
-}
-
-.file-upload__progress {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.file-upload__progress-bar {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--border);
-  overflow: hidden;
-}
-
-.file-upload__progress-fill {
-  inline-size: 100%;
-  block-size: 100%;
-  transform-origin: left center;
-  background: var(--accent);
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-
-.file-upload__progress-text {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  min-width: 40px;
-  text-align: right;
-}
-
-.file-upload__error {
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--danger) 10%, transparent);
-  color: var(--danger);
-  font-size: 13px;
-}
-
-.file-upload__upload {
-  align-self: flex-start;
-}
-
-@media (max-width: 480px) {
-  .file-upload__dropzone {
-    padding: 24px 16px;
-  }
-
-  .file-upload__item {
-    padding: 8px 10px;
   }
 }

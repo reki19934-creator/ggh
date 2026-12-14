@@ -4,17 +4,10 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
-  touch-action: manipulation;
-}
-
-html,
-body {
-  overscroll-behavior: none;
 }
 
 body {
@@ -63,15 +56,6 @@ video {
   min-inline-size: var(--target-size);
 }
 
-/* Umpan balik tekan instan (Apple: Response). `scale` tidak menimpa `transform`
-   dan tidak menggeser layout, jadi aman untuk semua tombol. */
-button:active:not(:disabled),
-.btn:active:not(:disabled),
-.icon-action:active,
-.icon-btn:active {
-  scale: 0.97;
-}
-
 :where(nav, nav ul, .toolbar, .row-actions, .table-actions) {
   flex-wrap: wrap;
 }
@@ -85,10 +69,8 @@ a {
   text-decoration: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  a:hover {
-    text-decoration: underline;
-  }
+a:hover {
+  text-decoration: underline;
 }
 
 h1,
@@ -136,7 +118,7 @@ p {
   color: #fff;
   padding: 10px 16px;
   border-radius: 8px;
-  transition: top var(--dur-fast) var(--ease-out);
+  transition: top 0.15s ease;
 }
 
 .skip-link:focus {
@@ -147,24 +129,9 @@ p {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  min-height: 100dvh;
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-  padding-block-end: env(safe-area-inset-bottom);
 }
 
 .main {
   flex: 1;
-}
-
-/* Hormati preferensi "reduce motion" sekali untuk seluruh aplikasi. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    scroll-behavior: auto !important;
-  }
 }
 

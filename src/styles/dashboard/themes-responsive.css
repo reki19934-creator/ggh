@@ -1,56 +1,161 @@
-/* Dashboard uses opaque, light status fills across every module. */
-.app--dashboard .notice--pending {
-  background: #fff3d4;
-  color: #8a4b00;
+/* ---------- 13. Mode gelap ---------- */
+
+[data-theme='dark'] .dash .stat--accent,
+[data-theme='dark'] .dash .overview__stats .stat--accent {
+  border-color: rgba(59, 130, 246, 0.4);
+  background: rgba(37, 99, 235, 0.14);
 }
 
-.app--dashboard .badge {
-  background: #eaf1ff;
-  color: #1d4ed8;
+[data-theme='dark'] .dash .btn--ghost {
+  border-color: var(--border);
+  background: var(--bg);
+  color: #cbd5e1;
 }
 
-.app--dashboard .badge--processing,
-.app--dashboard .badge--pending,
-.app--dashboard .badge--menunggu,
-.app--dashboard .badge--promo-full {
-  background: #fff1cc;
-  color: #92400e;
+[data-theme='dark'] .dash .btn--ghost:hover {
+  border-color: #3b4a63;
+  background: #1a2740;
+  color: #e2e8f0;
 }
 
-.app--dashboard .badge--delivered,
-.app--dashboard .badge--paid,
-.app--dashboard .badge--disetujui,
-.app--dashboard .badge--selesai,
-.app--dashboard .badge--promo-active {
-  background: #e8f7ed;
-  color: #1d7a35;
+[data-theme='dark'] .dash .icon-action,
+[data-theme='dark'] .dash .btn-box-read {
+  border-color: rgba(59, 130, 246, 0.35);
+  background: rgba(37, 99, 235, 0.16);
+  color: #93c5fd;
 }
 
-.app--dashboard .badge--cancelled,
-.app--dashboard .badge--dibatalkan,
-.app--dashboard .badge--ditolak,
-.app--dashboard .badge--promo-expired {
-  background: #fdeceb;
-  color: #b91c1c;
+[data-theme='dark'] .dash .icon-action:hover,
+[data-theme='dark'] .dash .btn-box-read:hover {
+  border-color: rgba(59, 130, 246, 0.55);
+  background: rgba(37, 99, 235, 0.26);
+  color: #bfdbfe;
 }
 
-.app--dashboard .badge--shipped,
-.app--dashboard .badge--dikirim,
-.app--dashboard .badge--promo-scheduled {
-  background: #e8f0ff;
-  color: #1d4ed8;
+[data-theme='dark'] .dash .btn-box-edit,
+[data-theme='dark'] .dash .icon-action--edit {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
 }
 
-.app--dashboard .badge--promo-inactive {
-  background: #edf1f5;
-  color: #475569;
+[data-theme='dark'] .dash .btn-box-edit:hover,
+[data-theme='dark'] .dash .icon-action--edit:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde68a;
 }
 
-.app--dashboard .field__error {
-  color: var(--danger);
+[data-theme='dark'] .dash .btn-box-delete,
+[data-theme='dark'] .dash .icon-action--danger {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(220, 38, 38, 0.16);
+  color: #fca5a5;
 }
 
-/* ---------- 13. Responsif ---------- */
+[data-theme='dark'] .dash .btn-box-delete:hover,
+[data-theme='dark'] .dash .icon-action--danger:hover {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(220, 38, 38, 0.26);
+  color: #fecaca;
+}
+
+[data-theme='dark'] .dash .btn-box-wa,
+[data-theme='dark'] .dash .btn-box-add,
+[data-theme='dark'] .dash .icon-action--primary {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(5, 150, 105, 0.16);
+  color: #6ee7b7;
+}
+
+[data-theme='dark'] .dash .btn-box-wa:hover,
+[data-theme='dark'] .dash .btn-box-add:hover,
+[data-theme='dark'] .dash .icon-action--primary:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(5, 150, 105, 0.26);
+  color: #a7f3d0;
+}
+
+[data-theme='dark'] .dash .badge {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .dash .badge--menunggu,
+[data-theme='dark'] .dash .badge--pending,
+[data-theme='dark'] .dash .badge--processing {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+[data-theme='dark'] .dash .badge--disetujui,
+[data-theme='dark'] .dash .badge--selesai,
+[data-theme='dark'] .dash .badge--paid,
+[data-theme='dark'] .dash .badge--delivered {
+  background: rgba(22, 163, 74, 0.2);
+  color: #6ee7b7;
+}
+
+[data-theme='dark'] .dash .badge--dikirim,
+[data-theme='dark'] .dash .badge--shipped {
+  background: rgba(37, 99, 235, 0.22);
+  color: #93c5fd;
+}
+
+[data-theme='dark'] .dash .badge--dibatalkan,
+[data-theme='dark'] .dash .badge--cancelled,
+[data-theme='dark'] .dash .badge--ditolak {
+  background: rgba(220, 38, 38, 0.2);
+  color: #fca5a5;
+}
+
+[data-theme='dark'] .dash .notice--pending {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+}
+
+[data-theme='dark'] .dash .empty-state {
+  border-color: #334155;
+}
+
+[data-theme='dark'] .dash .saved-flag {
+  border-color: rgba(34, 197, 94, 0.4);
+  background: rgba(22, 163, 74, 0.16);
+  color: #86efac;
+}
+
+[data-theme='dark'] .dash .table tbody tr:hover > * {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+[data-theme='dark'] .dash .table thead th {
+  background: var(--bg-secondary);
+}
+
+[data-theme='dark'] .dash .table-wrap {
+  border-color: var(--border);
+}
+
+[data-theme='dark'] .dash .avatar {
+  background: rgba(37, 99, 235, 0.18);
+  color: #93c5fd;
+}
+
+[data-theme='dark'] .dash .tag-list code,
+[data-theme='dark'] .dash .cal-agenda__kind,
+[data-theme='dark'] .dash .chip.is-active,
+[data-theme='dark'] .dash .chip--active {
+  background: rgba(37, 99, 235, 0.18);
+  color: #93c5fd;
+}
+
+[data-theme='dark'] .dash .quick-card:hover,
+[data-theme='dark'] .dash .chip:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+/* ---------- 14. Responsif ---------- */
 
 @media (max-width: 1100px) {
   .dash .overview__stats {
@@ -236,8 +341,9 @@
     max-block-size: none;
   }
 
-  .dash .detail-table th {
-    inline-size: 42%;
+  .dash .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .dash .modal__form,
@@ -296,7 +402,8 @@
     font-size: 9px;
   }
 
-  .dash .page-head .row-actions {
+  .dash .page-head .row-actions,
+  .dash .page-head__actions {
     inline-size: 100%;
   }
 
@@ -359,6 +466,12 @@
   .dash .modal {
     inline-size: calc(100vw - 16px);
   }
+
+  .dash .detail-modal__head,
+  .dash .detail-modal__body,
+  .dash .detail-modal__actions {
+    padding-inline: 14px;
+  }
 }
 
 @media (pointer: coarse) {
@@ -386,7 +499,7 @@
     display: block;
     min-inline-size: 0;
     border: 0;
-    font-size: var(--table-card-value);
+    font-size: 12.5px;
   }
 
   .dash .table thead {
@@ -406,7 +519,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--bg);
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     overflow: hidden;
   }
 
@@ -419,26 +532,13 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
-    min-inline-size: 0;
     padding: 7px 10px;
     border: 0;
-    font-size: var(--table-card-value);
+    font-size: 12px;
     line-height: 1.35;
     text-align: left;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-
-  /* Baris pesanan mengikuti judul kartu; sub-teks memakai satu tingkat lebih
-     kecil — sebelumnya keduanya masih memakai ukuran desktop. */
-  .dash .table .cell-order {
-    font-size: inherit;
-    white-space: normal;
-  }
-
-  .dash .table .cell-sub {
-    font-size: var(--table-card-sub);
-    white-space: normal;
   }
 
   /* Nominal dan daftar item tetap satu baris agar nilai tidak pecah ke bawah.
@@ -472,14 +572,14 @@
     padding-inline-end: 56px;
     border-radius: 0;
     background: var(--bg-secondary);
-    font-size: var(--table-card-title);
+    font-size: 12.5px;
     font-weight: 600;
   }
 
   .dash .table tbody th::before {
     display: inline;
     margin: 0 6px 0 0;
-    font-size: var(--table-card-label);
+    font-size: 9px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
@@ -492,7 +592,7 @@
     display: block;
     padding: 0;
     color: var(--text-secondary);
-    font-size: var(--table-card-index);
+    font-size: 10px;
     font-weight: 600;
     text-align: right;
   }
@@ -508,7 +608,7 @@
     display: block;
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--table-card-label);
+    font-size: 9px;
     font-weight: 600;
     letter-spacing: 0.05em;
     line-height: 1.3;
@@ -533,17 +633,13 @@
     justify-content: flex-end;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .dash .table tbody tr:hover > * {
-      background: var(--bg);
-    }
+  .dash .table tbody tr:hover > * {
+    background: transparent;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .dash .table tbody th:hover,
-    .dash .table tbody tr:hover > th {
-      background: var(--bg-secondary);
-    }
+  .dash .table tbody th:hover,
+  .dash .table tbody tr:hover > th {
+    background: var(--bg-secondary);
   }
 
   .dash .table .cell-items {
@@ -581,6 +677,7 @@
 
   .dash__side,
   .dash .row-actions,
+  .dash .page-head__actions,
   .dash .invoice-toolbar {
     display: none !important;
   }

@@ -1,32 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useStore } from '../context/StoreContext.jsx'
+import ProductCard from '../components/ProductCard.jsx'
 import { toProjectTile } from '../data/projects.js'
 import useReveal from '../hooks/useReveal.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 import EmptyState from '../components/EmptyState.jsx'
 import PageHead from '../components/PageHead.jsx'
 import { PUBLIC_PATHS } from '../routes/paths.js'
-
-function ProjectGridCard({ project, index, priority = false }) {
-  return (
-    <article className="cat-card pf-reveal" style={{ '--pf-i': index % 6 }}>
-      <Link to={`${PUBLIC_PATHS.projects}/${project.id}`}>
-        <img
-          src={project.image}
-          alt={`${project.name} — ${project.tagline}`}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchpriority={priority ? 'high' : undefined}
-        />
-        <div className="cat-card__body">
-          <p className="pd-eyebrow">{project.eyebrow}</p>
-          <h3>{project.name}</h3>
-          <p className="home-card__desc">{project.tagline}</p>
-          <span className="link-inline">Lihat Acara</span>
-        </div>
-      </Link>
-    </article>
-  )
-}
 
 // Halaman proyek hanya dokumentasi; tidak ada keranjang maupun tombol checkout.
 // Isi proyek dikelola terpisah di dashboard → Kelola proyek.
@@ -44,8 +24,8 @@ export default function Projects() {
       <div className="page page--wide">
         <PageHead
           className="pf-reveal"
-          eyebrow="Dokumentasi Masa Poto"
-          title="Acara photography"
+          eyebrow="Dokumentasi Waktu Foto"
+          title="Acara photobooth"
           subtitle="Dokumentasi acara yang sudah kami kerjakan. Untuk memesan, buka halaman paket."
           actions={
             <Link className="btn" to={PUBLIC_PATHS.packages}>
@@ -64,13 +44,15 @@ export default function Projects() {
         </div>
       ) : (
         <>
-          <section className="section section--hero project-grid" aria-label="Acara pilihan">
+          <section className="section section--hero" aria-label="Acara pilihan">
             {hero.map((project, index) => (
-              <ProjectGridCard
+              <ProductCard
                 key={project.id}
-                project={project}
-                index={index}
+                product={project}
+                to={`${PUBLIC_PATHS.projects}/${project.id}`}
+                ctaLabel="Lihat Acara"
                 priority={index === 0}
+                className="pf-reveal"
               />
             ))}
           </section>
@@ -94,7 +76,24 @@ export default function Projects() {
               <ul className="cat-grid project-grid">
                 {rest.map((project, index) => (
                   <li key={project.id}>
-                    <ProjectGridCard project={project} index={index} />
+                    <article
+                      className="cat-card pf-reveal"
+                      style={{ '--pf-i': index % 6 }}
+                    >
+                      <Link to={`${PUBLIC_PATHS.projects}/${project.id}`}>
+                        <img
+                          src={project.image}
+                          alt={`${project.name} — ${project.tagline}`}
+                          loading="lazy"
+                        />
+                        <div className="cat-card__body">
+                          <p className="pd-eyebrow">{project.eyebrow}</p>
+                          <h3>{project.name}</h3>
+                          <p className="home-card__desc">{project.tagline}</p>
+                          <span className="link-inline">Lihat Acara</span>
+                        </div>
+                      </Link>
+                    </article>
                   </li>
                 ))}
               </ul>

@@ -1,31 +1,25 @@
 // Ringkasan dan data keuangan dashboard dihitung dari sumber yang sama dengan
 // Pesanan. Angka DP mengikuti totals yang tersimpan; pesanan lama tanpa totals
-// memakai ketentuan 50% / 50% seperti di orderTotals.js.
-import { computeOrderTotals } from './orderTotals.js'
+// memakai ketentuan 30% / 70% seperti di orderTotals.js.
 
 export const ORDER_STATUSES = ['Menunggu', 'Disetujui', 'Selesai', 'Ditolak', 'Dibatalkan']
+
+const DP_RATE = 0.3
 
 function amount(value) {
   const number = Number(value)
   return Number.isFinite(number) ? number : 0
 }
 
-// Total, DP, dan sisa ikut memperhitungkan kode promo serta pelunasan yang
-// sudah dicatat, sehingga angka di seluruh dashboard selalu konsisten.
 export function orderFinance(order) {
-  const money = computeOrderTotals({
-    subtotal: order?.subtotal ?? order?.total,
-    discount: order?.promo?.discount ?? 0,
-    settlement: order?.settlement ?? null,
-  })
-  return {
-    subtotal: money.subtotal,
-    discount: money.discount,
-    total: money.total,
-    dp: money.dp,
-    remaining: money.remaining,
-    settlementAmount: amount(order?.settlement?.amount),
-  }
+  const total = amount(order?.total)
+  const dp = amount(order?.totals?.dp ?? total * DP_RATE)
+  const settlementAmount = amount(order?.settlement?.amount)
+  const calculatedRemaining = amount(order?.totals?.remaining ?? total - dp)
+  const remaining = order?.settlement?.proof
+    ? amount(order?.totals?.remaining)
+    : calculatedRemaining
+  return { total, dp, remaining, settlementAmount }
 }
 
 export function financeSummary(orders = []) {

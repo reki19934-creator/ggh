@@ -14,7 +14,7 @@ export const PROJECT_TYPES = [
   'Lainnya',
 ]
 
-export const DP_RATE = 0.5
+export const DP_RATE = 0.3
 
 let seq = 0
 function nextId() {

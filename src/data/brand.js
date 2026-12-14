@@ -1,7 +1,7 @@
-// Identitas brand & kontak admin Masa Poto.
-export const BRAND = 'MASSAPHOTO'
-export const BUSINESS_NAME = 'Masa Poto'
-export const BRAND_TAGLINE = 'Photography & Videography'
+// Identitas brand & kontak admin Photobot.
+export const BRAND = 'Waktu Foto'
+export const BUSINESS_NAME = 'Waktu Foto'
+export const BRAND_TAGLINE = 'Photobooth & Studio Foto'
 export const ADMIN_WA = '62895406181407'
 export const ADMIN_WA_DISPLAY = '0895-4061-81407'
 

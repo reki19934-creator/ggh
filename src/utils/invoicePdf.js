@@ -358,7 +358,7 @@ export async function buildInvoicePdf(model) {
   })
   y += grandH + 1.5
 
-  totalRow('Down payment 50%', money(dp), COLORS.text, 'bold')
+  totalRow('Down payment 30%', money(dp), COLORS.text, 'bold')
 
   // ── PELUNASAN (bila ada) ────────────────────────────────────────────────
   if (proof) {

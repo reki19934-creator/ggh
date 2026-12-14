@@ -1,14 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient.js'
 import { prepareAssets, withAssetUrls } from '../lib/assets.js'
-import { DEFAULT_PRODUCTS, formatPrice } from '../data/products.js'
+import { DEFAULT_PRODUCTS, PACKAGE_IDS, formatPrice } from '../data/products.js'
 import { DEFAULT_PROJECTS } from '../data/projects.js'
+import { DEFAULT_CATEGORIES } from '../data/categories.js'
 import { DEFAULT_LINKTREE_LINKS } from '../data/linktree.js'
-import {
-  CATALOG_PAGE_ID,
-  DEFAULT_CATALOG_PAGE,
-  DEFAULT_CATALOG_PACKAGES,
-} from '../data/catalogPage.js'
 import { DEFAULT_TEMPLATES } from '../data/templates.js'
 import {
   DEFAULT_CLIENTS,
@@ -16,8 +12,7 @@ import {
   DEFAULT_PROFILE,
   DEFAULT_SETTINGS,
 } from '../data/defaults.js'
-import { calculateTotals, computeOrderTotals } from '../data/orderTotals.js'
-import { DEFAULT_PROMOS, normalizePromoCode } from '../data/promos.js'
+import { calculateTotals } from '../data/orderTotals.js'
 
 const CART_KEY = 'photobot-cart-v1'
 
@@ -36,13 +31,6 @@ function clientFromOrder(order) {
     phone: customer.phone,
     email: customer.email ?? '',
     address: customer.address ?? '',
-    city: customer.city ?? '',
-    instagram: customer.instagram ?? '',
-    jenisPengantin: customer.jenisPengantin ?? '',
-    namaAcara: customer.namaAcara ?? '',
-    jenisAcara: customer.jenisAcara ?? '',
-    tanggalAcara: customer.tanggalAcara ?? '',
-    alamatRumah: customer.alamatRumah ?? '',
     notes: customer.notes ?? '',
   }
 }
@@ -89,6 +77,18 @@ function productPayload(product, index = 0) {
   }
 }
 
+function categoryPayload(category, index = 0) {
+  return {
+    id: category.id,
+    slug: category.slug ?? category.id,
+    label: category.label ?? category.name ?? category.id,
+    image: category.image ?? null,
+    data: category,
+    sort_order: index,
+    updated_at: new Date().toISOString(),
+  }
+}
+
 function projectPayload(project, index = 0) {
   return {
     id: project.id,
@@ -103,28 +103,12 @@ function projectPayload(project, index = 0) {
 }
 
 function orderPayload(order) {
-  const c = order.customer ?? {}
   return {
     id: order.id,
     order_date: order.date ?? new Date().toISOString().slice(0, 10),
     status: order.status ?? 'Menunggu',
     total: Number(order.total) || 0,
-    subtotal: Number(order.subtotal ?? order.total) || 0,
-    promo_code: order.promo?.code ?? '',
-    discount: Number(order.promo?.discount) || 0,
-    settlement_amount: Number(order.settlement?.amount) || 0,
-    settlement_date: order.settlement?.date || null,
-    customer_phone: c.phone ?? null,
-    customer_name: c.name ?? '',
-    bride_type: c.jenisPengantin ?? '',
-    customer_email: c.email ?? '',
-    customer_instagram: c.instagram ?? '',
-    event_name: c.namaAcara ?? '',
-    event_type: c.jenisAcara ?? '',
-    event_date: c.tanggalAcara ?? '',
-    event_city: c.city ?? '',
-    event_address: c.address ?? '',
-    home_address: c.alamatRumah ?? '',
+    customer_phone: order.customer?.phone ?? null,
     data: order,
   }
 }
@@ -136,14 +120,6 @@ function clientPayload(client) {
     phone: client.phone ?? null,
     phone_key: phoneKey(client.phone),
     email: client.email ?? null,
-    instagram: client.instagram ?? '',
-    bride_type: client.jenisPengantin ?? '',
-    event_name: client.namaAcara ?? '',
-    event_type: client.jenisAcara ?? '',
-    event_date: client.tanggalAcara ?? '',
-    event_city: client.city ?? '',
-    event_address: client.address ?? '',
-    home_address: client.alamatRumah ?? '',
     data: client,
     updated_at: new Date().toISOString(),
   }
@@ -172,91 +148,15 @@ function templatePayload(template) {
   }
 }
 
-function catalogPackagePayload(pack, index = 0) {
-  return {
-    id: pack.id,
-    category: pack.category ?? '',
-    name: pack.name ?? '',
-    tagline: pack.tagline ?? '',
-    duration: pack.duration ?? '',
-    description: pack.description ?? '',
-    features: Array.isArray(pack.features) ? pack.features : [],
-    sop: Array.isArray(pack.sop) ? pack.sop : [],
-    price: Number(pack.price) || 0,
-    image: pack.image ?? null,
-    images: Array.isArray(pack.images) ? pack.images : [],
-    sort_order: index,
-    updated_at: new Date().toISOString(),
-  }
-}
-
-function mapCatalogPackage(row) {
-  return withAssetUrls({
-    id: row.id,
-    category: row.category ?? '',
-    name: row.name ?? '',
-    tagline: row.tagline ?? '',
-    duration: row.duration ?? '',
-    description: row.description ?? '',
-    features: Array.isArray(row.features) ? row.features : [],
-    sop: Array.isArray(row.sop) ? row.sop : [],
-    price: Number(row.price) || 0,
-    image: row.image ?? '',
-    images: Array.isArray(row.images) ? row.images : [],
-    sortOrder: row.sort_order ?? 0,
-  })
-}
-
-function promoPayload(promo, index = 0) {
-  return {
-    id: promo.id,
-    code: normalizePromoCode(promo.code),
-    name: promo.name ?? '',
-    discount: Number(promo.discount) || 0,
-    start_date: promo.startDate || null,
-    end_date: promo.endDate || null,
-    quota: Number(promo.quota) || 0,
-    active: promo.active !== false,
-    note: promo.note ?? '',
-    sort_order: Number.isFinite(promo.sortOrder) ? promo.sortOrder : index,
-    updated_at: new Date().toISOString(),
-  }
-}
-
-function mapPromo(row) {
-  return {
-    id: row.id,
-    code: row.code ?? '',
-    name: row.name ?? '',
-    discount: Number(row.discount) || 0,
-    startDate: row.start_date ?? '',
-    endDate: row.end_date ?? '',
-    quota: Number(row.quota) || 0,
-    active: row.active !== false,
-    note: row.note ?? '',
-    sortOrder: row.sort_order ?? 0,
-  }
-}
-
 function logError(table, error) {
   if (error) console.error(`Supabase: gagal menyimpan ${table}`, error)
 }
 
-// Aksi tulis memakai jalur gagal yang sama: catat ke konsol lalu lempar agar
-// pemanggil bisa menampilkan umpan balik, bukan gagal senyap.
-function assertOk(table, error) {
-  if (!error) return
-  logError(table, error)
-  throw error
-}
-
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
   const [projects, setProjects] = useState([])
   const [linktreeLinks, setLinktreeLinks] = useState(DEFAULT_LINKTREE_LINKS)
-  const [catalogPage, setCatalogPage] = useState(DEFAULT_CATALOG_PAGE)
-  const [catalogPackages, setCatalogPackages] = useState([])
-  const [promos, setPromos] = useState(DEFAULT_PROMOS)
   const [cart, setCart] = useState(readCart)
   const [profile, setProfile] = useState(DEFAULT_PROFILE)
   const [settings, setSettingsState] = useState(withAssetUrls(DEFAULT_SETTINGS))
@@ -265,7 +165,6 @@ export function StoreProvider({ children }) {
   const [auth, setAuth] = useState({ user: null })
   const [clients, setClients] = useState([])
   const [expenses, setExpenses] = useState([])
-  const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(true)
 
   const settingsRef = useRef(settings)
@@ -279,7 +178,6 @@ export function StoreProvider({ children }) {
       setOrders([])
       setClients([])
       setExpenses([])
-      setLeads([])
       setTemplates([])
       setSettingsState(withAssetUrls(DEFAULT_SETTINGS))
       setProfile(DEFAULT_PROFILE)
@@ -287,7 +185,6 @@ export function StoreProvider({ children }) {
     }
 
     const userId = session.user.id
-    setLeads([])
     const [orderRes, clientRes, expenseRes, templateRes, settingsRes, profileRes, linktreeRes] =
       await Promise.all([
         supabase.from('orders').select('data').order('created_at', { ascending: false }),
@@ -334,36 +231,17 @@ export function StoreProvider({ children }) {
     let active = true
 
     async function loadAll() {
-      const [productRes, projectRes, linktreeRes, catalogRes, catalogPackagesRes, promosRes] =
-        await Promise.all([
-          supabase.from('products').select('data').order('sort_order'),
-          supabase.from('projects').select('data').order('sort_order'),
-          supabase.from('linktree_links').select('*').order('sort_order').order('id'),
-          supabase.from('catalog_pages').select('*').eq('id', CATALOG_PAGE_ID).maybeSingle(),
-          supabase.from('catalog_packages').select('*').order('sort_order').order('id'),
-          supabase.from('promos').select('*').order('sort_order').order('id'),
-        ])
+      const [productRes, categoryRes, projectRes, linktreeRes] = await Promise.all([
+        supabase.from('products').select('data').order('sort_order'),
+        supabase.from('categories').select('data').order('sort_order'),
+        supabase.from('projects').select('data').order('sort_order'),
+        supabase.from('linktree_links').select('*').order('sort_order').order('id'),
+      ])
 
       if (active) {
         if (productRes.error) logError('products', productRes.error)
+        if (categoryRes.error) logError('categories', categoryRes.error)
         if (projectRes.error) logError('projects', projectRes.error)
-        if (catalogRes.error) logError('catalog_pages', catalogRes.error)
-        if (catalogPackagesRes.error) logError('catalog_packages', catalogPackagesRes.error)
-        if (promosRes.error) logError('promos', promosRes.error)
-        if (!promosRes.error) {
-          setPromos((promosRes.data ?? []).map(mapPromo))
-        }
-        setCatalogPage({
-          id: CATALOG_PAGE_ID,
-          eyebrow: catalogRes.data?.eyebrow ?? DEFAULT_CATALOG_PAGE.eyebrow,
-          title: catalogRes.data?.title ?? DEFAULT_CATALOG_PAGE.title,
-          description: catalogRes.data?.description ?? DEFAULT_CATALOG_PAGE.description,
-        })
-        setCatalogPackages(
-          catalogPackagesRes.error || !catalogPackagesRes.data?.length
-            ? DEFAULT_CATALOG_PACKAGES
-            : catalogPackagesRes.data.map(mapCatalogPackage),
-        )
         if (linktreeRes.error) {
           logError('linktree_links', linktreeRes.error)
           setLinktreeLinks(DEFAULT_LINKTREE_LINKS)
@@ -371,6 +249,7 @@ export function StoreProvider({ children }) {
           setLinktreeLinks(linktreeRes.data ?? [])
         }
         setProducts(asList(productRes.data, DEFAULT_PRODUCTS))
+        setCategories(asList(categoryRes.data, DEFAULT_CATEGORIES))
         setProjects(asList(projectRes.data, DEFAULT_PROJECTS))
       }
 
@@ -390,13 +269,7 @@ export function StoreProvider({ children }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      // Token refresh tidak mengubah data bisnis; cukup segarkan identitas
-      // pengguna agar token baru tidak memicu muat ulang seluruh tabel.
-      if (event === 'TOKEN_REFRESHED') {
-        setAuth({ user: mapUser(session?.user) })
-        return
-      }
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       applySession(session).catch((error) => console.error('Supabase: auth change', error))
     })
 
@@ -413,6 +286,10 @@ export function StoreProvider({ children }) {
       /* penyimpanan penuh/di-nonaktifkan — abaikan */
     }
   }, [cart])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.darkMode ? 'dark' : 'light'
+  }, [settings.darkMode])
 
   // Cart stays in the browser: it is an ephemeral draft, not business data.
   const addToCart = useCallback((productId, options = {}) => {
@@ -463,7 +340,8 @@ export function StoreProvider({ children }) {
       const { error } = await supabase
         .from('products')
         .upsert(productPayload(next, index >= 0 ? index : products.length))
-      assertOk('products', error)
+      logError('products', error)
+      if (error) return
       setProducts((prev) =>
         prev.some((item) => item.id === next.id)
           ? prev.map((item) => (item.id === next.id ? next : item))
@@ -476,12 +354,38 @@ export function StoreProvider({ children }) {
   const deleteProduct = useCallback(
     async (id) => {
       const { error } = await supabase.from('products').delete().eq('id', id)
-      assertOk('products', error)
+      logError('products', error)
+      if (error) return
       setProducts((prev) => prev.filter((item) => item.id !== id))
       setCart((prev) => prev.filter((item) => item.productId !== id))
     },
     [],
   )
+
+  const saveCategory = useCallback(
+    async (category) => {
+      const next = await prepareAssets(category, 'categories')
+      const index = categories.findIndex((item) => item.id === next.id)
+      const { error } = await supabase
+        .from('categories')
+        .upsert(categoryPayload(next, index >= 0 ? index : categories.length))
+      logError('categories', error)
+      if (error) return
+      setCategories((prev) =>
+        prev.some((item) => item.id === next.id)
+          ? prev.map((item) => (item.id === next.id ? next : item))
+          : [...prev, next],
+      )
+    },
+    [categories],
+  )
+
+  const deleteCategory = useCallback(async (id) => {
+    const { error } = await supabase.from('categories').delete().eq('id', id)
+    logError('categories', error)
+    if (error) return
+    setCategories((prev) => prev.filter((item) => item.id !== id))
+  }, [])
 
   const saveProject = useCallback(
     async (project) => {
@@ -490,7 +394,8 @@ export function StoreProvider({ children }) {
       const { error } = await supabase
         .from('projects')
         .upsert(projectPayload(next, index >= 0 ? index : projects.length))
-      assertOk('projects', error)
+      logError('projects', error)
+      if (error) return
       setProjects((prev) =>
         prev.some((item) => item.id === next.id)
           ? prev.map((item) => (item.id === next.id ? next : item))
@@ -502,39 +407,37 @@ export function StoreProvider({ children }) {
 
   const deleteProject = useCallback(async (id) => {
     const { error } = await supabase.from('projects').delete().eq('id', id)
-    assertOk('projects', error)
-    setProjects((prev) => prev.filter((item) => item.id !== id))
-  }, [])
-
-  // Klien hasil turunan pesanan disimpan dengan satu jalur agar aturan
-  // deduplikasi (id atau nomor telepon) konsisten di semua aksi pesanan.
-  const upsertOrderClient = useCallback(async (client, { mergeExisting = false } = {}) => {
-    if (!client) return
-    const sameClient = (item) =>
-      item.id === client.id ||
-      (phoneKey(item.phone) && phoneKey(item.phone) === phoneKey(client.phone))
-    const preparedClient = await prepareAssets(client, 'clients')
-    const { error } = await supabase
-      .from('clients')
-      .upsert(clientPayload(preparedClient), { onConflict: 'id' })
-    // Klien turunan bukan sumber kebenaran: kegagalannya dicatat saja agar
-    // penyimpanan pesanan yang sudah berhasil tidak ikut dilaporkan gagal.
-    logError('clients', error)
+    logError('projects', error)
     if (error) return
-    setClients((prev) => {
-      if (!prev.some(sameClient)) return [preparedClient, ...prev]
-      if (!mergeExisting) return prev
-      return prev.map((item) => (sameClient(item) ? { ...item, ...preparedClient } : item))
-    })
+    setProjects((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
   const saveOrder = useCallback(
     async (order) => {
       const next = await prepareAssets(order, 'orders')
       const { error } = await supabase.from('orders').upsert(orderPayload(next))
-      assertOk('orders', error)
+      logError('orders', error)
+      if (error) return
 
-      await upsertOrderClient(clientFromOrder(next))
+      const client = clientFromOrder(next)
+      if (client) {
+        const preparedClient = await prepareAssets(client, 'clients')
+        const { error: clientError } = await supabase
+          .from('clients')
+          .upsert(clientPayload(preparedClient), { onConflict: 'id' })
+        logError('clients', clientError)
+        if (!clientError) {
+          setClients((prev) =>
+            prev.some(
+              (item) =>
+                item.id === client.id ||
+                (phoneKey(item.phone) && phoneKey(item.phone) === phoneKey(client.phone)),
+            )
+              ? prev
+              : [preparedClient, ...prev],
+          )
+        }
+      }
 
       setOrders((prev) =>
         prev.some((item) => item.id === next.id)
@@ -542,12 +445,13 @@ export function StoreProvider({ children }) {
           : [next, ...prev],
       )
     },
-    [upsertOrderClient],
+    [],
   )
 
   const deleteOrder = useCallback(async (id) => {
     const { error } = await supabase.from('orders').delete().eq('id', id)
-    assertOk('orders', error)
+    logError('orders', error)
+    if (error) return
     setOrders((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
@@ -567,7 +471,8 @@ export function StoreProvider({ children }) {
         statusLog: [...(current.statusLog ?? []), entry],
       }
       const { error } = await supabase.from('orders').upsert(orderPayload(next))
-      assertOk('orders', error)
+      logError('orders', error)
+      if (error) return
       setOrders((prev) => prev.map((order) => (order.id === id ? next : order)))
     },
     [orders],
@@ -578,30 +483,31 @@ export function StoreProvider({ children }) {
       const current = orders.find((order) => order.id === id)
       if (!current) return false
 
-      const nextSettlement = {
-        amount: Math.max(0, Number(settlement.amount) || 0),
-        date: settlement.date || new Date().toISOString().slice(0, 10),
-        proof: settlement.proof || null,
-      }
-      const totals = computeOrderTotals({
-        subtotal: current.subtotal ?? current.total,
-        discount: current.promo?.discount ?? 0,
-        settlement: nextSettlement,
-      })
-      const nextStatus = totals.remaining === 0 ? 'Selesai' : 'Disetujui'
+      const originalRemaining = Number(
+        current.totals?.remaining ?? current.total - (current.totals?.dp ?? current.total * 0.3),
+      )
+      const settlementAmount = Number(settlement.amount) || 0
+      const nextRemaining = Math.max(0, originalRemaining - settlementAmount)
 
       const prepared = await prepareAssets(
         {
           ...current,
-          subtotal: totals.subtotal,
-          total: totals.total,
-          totals,
-          settlement: nextSettlement,
-          status: nextStatus,
+          settlement: {
+            amount: Math.max(0, Number(settlement.amount) || 0),
+            date: settlement.date || new Date().toISOString().slice(0, 10),
+            proof: settlement.proof || null,
+          },
+          totals: {
+            ...(current.totals ?? {}),
+            total: current.total,
+            dp: Number(current.totals?.dp ?? current.total * 0.3),
+            remaining: nextRemaining,
+          },
+          status: nextRemaining === 0 ? 'Selesai' : 'Disetujui',
           statusLog: [
             ...(current.statusLog ?? []),
             {
-              status: nextStatus,
+              status: nextRemaining === 0 ? 'Selesai' : 'Disetujui',
               at: new Date().toISOString(),
               by: by || 'Admin',
               reason: 'Pelunasan dan bukti transfer dicatat',
@@ -612,60 +518,10 @@ export function StoreProvider({ children }) {
       )
 
       const { error } = await supabase.from('orders').upsert(orderPayload(prepared))
-      assertOk('orders', error)
+      logError('orders', error)
+      if (error) return false
 
       setOrders((prev) => prev.map((order) => (order.id === id ? prepared : order)))
-      return true
-    },
-    [orders],
-  )
-
-  // Setujui pesanan: ubah status lalu buat/perbarui klien dari data pengantin.
-  const approveOrder = useCallback(
-    async (id, by) => {
-      const current = orders.find((order) => order.id === id)
-      if (!current) return false
-
-      const next = {
-        ...current,
-        status: 'Disetujui',
-        statusLog: [
-          ...(current.statusLog ?? []),
-          { status: 'Disetujui', at: new Date().toISOString(), by: by || 'Admin' },
-        ],
-      }
-      const { error } = await supabase.from('orders').upsert(orderPayload(next))
-      assertOk('orders', error)
-      setOrders((prev) => prev.map((order) => (order.id === id ? next : order)))
-
-      await upsertOrderClient(clientFromOrder(next), { mergeExisting: true })
-
-      return true
-    },
-    [orders, upsertOrderClient],
-  )
-
-  // Riwayat chat pelunasan: catat setiap pengiriman pesan penagihan.
-  const logSettlementChat = useCallback(
-    async (id, entry) => {
-      const current = orders.find((order) => order.id === id)
-      if (!current) return false
-      const next = {
-        ...current,
-        settlementChat: [
-          ...(current.settlementChat ?? []),
-          {
-            at: new Date().toISOString(),
-            by: entry.by || 'Admin',
-            channel: entry.channel || 'WhatsApp',
-            amount: Number(entry.amount) || 0,
-            text: entry.text ?? '',
-          },
-        ],
-      }
-      const { error } = await supabase.from('orders').upsert(orderPayload(next))
-      assertOk('orders', error)
-      setOrders((prev) => prev.map((order) => (order.id === id ? next : order)))
       return true
     },
     [orders],
@@ -684,7 +540,8 @@ export function StoreProvider({ children }) {
         (item) => item.id === next.id || (cleared.some((old) => old.id === item.id && old.isDefault) && !item.isDefault),
       )
       const { error } = await supabase.from('templates').upsert(changed.map(templatePayload))
-      assertOk('templates', error)
+      logError('templates', error)
+      if (error) return
       setTemplates(list)
     },
     [templates],
@@ -692,7 +549,8 @@ export function StoreProvider({ children }) {
 
   const deleteTemplate = useCallback(async (id) => {
     const { error } = await supabase.from('templates').delete().eq('id', id)
-    assertOk('templates', error)
+    logError('templates', error)
+    if (error) return
     setTemplates((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
@@ -700,7 +558,8 @@ export function StoreProvider({ children }) {
     async (client) => {
       const next = await prepareAssets(client, 'clients')
       const { error } = await supabase.from('clients').upsert(clientPayload(next))
-      assertOk('clients', error)
+      logError('clients', error)
+      if (error) return
       setClients((prev) =>
         prev.some((item) => item.id === next.id)
           ? prev.map((item) => (item.id === next.id ? next : item))
@@ -712,7 +571,8 @@ export function StoreProvider({ children }) {
 
   const deleteClient = useCallback(async (id) => {
     const { error } = await supabase.from('clients').delete().eq('id', id)
-    assertOk('clients', error)
+    logError('clients', error)
+    if (error) return
     setClients((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
@@ -720,7 +580,8 @@ export function StoreProvider({ children }) {
     async (expense) => {
       const next = await prepareAssets(expense, 'expenses')
       const { error } = await supabase.from('expenses').upsert(expensePayload(next))
-      assertOk('expenses', error)
+      logError('expenses', error)
+      if (error) return
       setExpenses((prev) =>
         prev.some((item) => item.id === next.id)
           ? prev.map((item) => (item.id === next.id ? next : item))
@@ -732,7 +593,8 @@ export function StoreProvider({ children }) {
 
   const deleteExpense = useCallback(async (id) => {
     const { error } = await supabase.from('expenses').delete().eq('id', id)
-    assertOk('expenses', error)
+    logError('expenses', error)
+    if (error) return
     setExpenses((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
@@ -755,7 +617,7 @@ export function StoreProvider({ children }) {
           updated_at: new Date().toISOString(),
         })
         .eq('id', user.id)
-      assertOk('profiles', error)
+      logError('profiles', error)
       if (next.name) {
         const { error: authError } = await supabase.auth.updateUser({
           data: { name: next.name },
@@ -771,10 +633,10 @@ export function StoreProvider({ children }) {
       typeof updater === 'function' ? updater(settingsRef.current) : { ...settingsRef.current, ...updater }
     settingsRef.current = next
     setSettingsState(next)
-    return supabase
+    supabase
       .from('app_settings')
       .upsert({ id: 1, data: next, updated_at: new Date().toISOString() })
-      .then(({ error }) => assertOk('app_settings', error))
+      .then(({ error }) => logError('app_settings', error))
   }, [])
 
   // Hero beranda disimpan terpisah agar gambar berbasis data URL diunggah
@@ -787,8 +649,8 @@ export function StoreProvider({ children }) {
     const { error } = await supabase
       .from('app_settings')
       .upsert({ id: 1, data: next, updated_at: new Date().toISOString() })
-    assertOk('app_settings', error)
-    return true
+    logError('app_settings', error)
+    return !error
   }, [])
 
   const saveLinktreeLink = useCallback(async (link) => {
@@ -825,179 +687,36 @@ export function StoreProvider({ children }) {
     setLinktreeLinks((prev) => prev.filter((link) => link.id !== id))
   }, [])
 
-  const submitPublicLead = useCallback(async (lead) => {
-    const payload = {
-      name: String(lead.name ?? '').trim(),
-      whatsapp: String(lead.whatsapp ?? '').trim(),
-      event_category: String(lead.event_category ?? 'Wedding').trim(),
-      source: String(lead.source ?? 'Website').trim(),
-      event_location: String(lead.event_location ?? '').trim(),
-      event_date: String(lead.event_date ?? '').trim(),
-      notes: String(lead.notes ?? '').trim(),
-      attachment_path: String(lead.attachment_path ?? '').trim() || null,
-      status: 'Baru',
-    }
-    const { error } = await supabase.from('leads').insert(payload)
-    if (error) {
-      logError('leads', error)
-      throw error
-    }
-    return payload
-  }, [])
-
-  const saveLead = useCallback(async (lead) => {
-    const payload = {
-      name: String(lead.name ?? '').trim(),
-      whatsapp: String(lead.whatsapp ?? '').trim(),
-      event_category: String(lead.event_category ?? 'Wedding').trim(),
-      source: String(lead.source ?? 'Website').trim(),
-      event_location: String(lead.event_location ?? '').trim(),
-      event_date: String(lead.event_date ?? '').trim(),
-      notes: String(lead.notes ?? '').trim(),
-      status: String(lead.status ?? 'Baru').trim() || 'Baru',
-      admin_notes: String(lead.admin_notes ?? '').trim(),
-      updated_at: new Date().toISOString(),
-    }
-    const request = lead.id
-      ? supabase.from('leads').update(payload).eq('id', lead.id)
-      : supabase.from('leads').insert(payload)
-    const { data, error } = await request.select('*').single()
-    if (error) {
-      logError('leads', error)
-      throw error
-    }
-    setLeads((prev) => [data, ...prev.filter((item) => item.id !== data.id)])
-    return data
-  }, [])
-
-  const deleteLead = useCallback(async (id) => {
-    const { error } = await supabase.from('leads').delete().eq('id', id)
-    if (error) {
-      logError('leads', error)
-      throw error
-    }
-    setLeads((prev) => prev.filter((item) => item.id !== id))
-  }, [])
-
-  const saveCatalogPage = useCallback(async (page) => {
-    const next = {
-      id: CATALOG_PAGE_ID,
-      eyebrow: String(page.eyebrow ?? '').trim(),
-      title: String(page.title ?? '').trim(),
-      description: String(page.description ?? '').trim(),
-      updated_at: new Date().toISOString(),
-    }
-    const { error: pageError } = await supabase.from('catalog_pages').upsert(next)
-    if (pageError) {
-      logError('catalog_pages', pageError)
-      throw pageError
-    }
-    setCatalogPage(next)
-    return next
-  }, [])
-
-  const saveCatalogPackage = useCallback(
-    async (pack) => {
-      const next = await prepareAssets(pack, 'catalog-packages')
-      const index = catalogPackages.findIndex((item) => item.id === next.id)
-      const { error } = await supabase
-        .from('catalog_packages')
-        .upsert(catalogPackagePayload(next, index >= 0 ? index : catalogPackages.length))
-      logError('catalog_packages', error)
-      if (error) throw error
-      setCatalogPackages((prev) =>
-        prev.some((item) => item.id === next.id)
-          ? prev.map((item) => (item.id === next.id ? next : item))
-          : [...prev, next],
-      )
-      return next
-    },
-    [catalogPackages],
-  )
-
-  const deleteCatalogPackage = useCallback(async (id) => {
-    const { error } = await supabase.from('catalog_packages').delete().eq('id', id)
-    logError('catalog_packages', error)
-    if (error) throw error
-    setCatalogPackages((prev) => prev.filter((item) => item.id !== id))
-  }, [])
-
-  const savePromo = useCallback(
-    async (promo) => {
-      const index = promos.findIndex((item) => item.id === promo.id)
-      const next = { ...promo, sortOrder: index >= 0 ? index : promos.length }
-      const { error } = await supabase
-        .from('promos')
-        .upsert(promoPayload(next, next.sortOrder), { onConflict: 'id' })
-      logError('promos', error)
-      if (error) throw error
-      setPromos((prev) =>
-        index >= 0 ? prev.map((item) => (item.id === next.id ? next : item)) : [...prev, next],
-      )
-      return next
-    },
-    [promos],
-  )
-
-  const deletePromo = useCallback(async (id) => {
-    const { error } = await supabase.from('promos').delete().eq('id', id)
-    logError('promos', error)
-    if (error) throw error
-    setPromos((prev) => prev.filter((item) => item.id !== id))
-  }, [])
-
   const resetAll = useCallback(async () => {
-    const clearTables = [
-      'products',
-      'projects',
-      'orders',
-      'clients',
-      'expenses',
-      'templates',
-      'catalog_packages',
-      'promos',
-      'app_settings',
-    ]
     const clears = await Promise.all([
       supabase.from('products').delete().neq('id', ''),
+      supabase.from('categories').delete().neq('id', ''),
       supabase.from('projects').delete().neq('id', ''),
       supabase.from('orders').delete().neq('id', ''),
       supabase.from('clients').delete().neq('id', ''),
       supabase.from('expenses').delete().neq('id', ''),
       supabase.from('templates').delete().neq('id', ''),
-      supabase.from('catalog_packages').delete().neq('id', ''),
-      supabase.from('promos').delete().neq('id', ''),
       supabase.from('app_settings').delete().eq('id', 1),
     ])
-    clears.forEach(({ error }, index) => assertOk(clearTables[index], error))
+    clears.forEach(({ error }, index) => logError(['products', 'categories', 'projects', 'orders', 'clients', 'expenses', 'templates', 'app_settings'][index], error))
 
-    const seedTables = [
-      'products',
-      'projects',
-      'orders',
-      'clients',
-      'templates',
-      'catalog_packages',
-      'app_settings',
-    ]
     const seeds = await Promise.all([
       supabase.from('products').insert(DEFAULT_PRODUCTS.map((item, index) => productPayload(item, index))),
+      supabase.from('categories').insert(DEFAULT_CATEGORIES.map((item, index) => categoryPayload(item, index))),
       supabase.from('projects').insert(DEFAULT_PROJECTS.map((item, index) => projectPayload(item, index))),
       supabase.from('orders').insert(DEFAULT_ORDERS.map(orderPayload)),
       supabase.from('clients').insert(DEFAULT_CLIENTS.map(clientPayload)),
       supabase.from('templates').insert(DEFAULT_TEMPLATES.map(templatePayload)),
-      supabase.from('catalog_packages').insert(DEFAULT_CATALOG_PACKAGES.map((item, index) => catalogPackagePayload(item, index))),
       supabase.from('app_settings').insert({ id: 1, data: DEFAULT_SETTINGS }),
     ])
-    seeds.forEach(({ error }, index) => assertOk(seedTables[index], error))
+    seeds.forEach(({ error }, index) => logError(['products', 'categories', 'projects', 'orders', 'clients', 'templates', 'app_settings'][index], error))
 
     setProducts(DEFAULT_PRODUCTS)
+    setCategories(DEFAULT_CATEGORIES)
     setProjects(DEFAULT_PROJECTS)
     setOrders(DEFAULT_ORDERS)
     setClients(DEFAULT_CLIENTS)
     setTemplates(DEFAULT_TEMPLATES)
-    setCatalogPackages(DEFAULT_CATALOG_PACKAGES)
-    setPromos(DEFAULT_PROMOS)
     setExpenses([])
     setCart([])
     setProfile(DEFAULT_PROFILE)
@@ -1009,23 +728,16 @@ export function StoreProvider({ children }) {
   }, [])
 
   const placeOrder = useCallback(
-    ({ lines, addOns = [], total, promo = null, proof, customer }) => {
+    ({ lines, addOns = [], total, proof, customer }) => {
       let id = 'W' + Math.floor(1000000000 + Math.random() * 8999999999)
       while (orders.some((order) => order.id === id)) {
         id = 'W' + Math.floor(1000000000 + Math.random() * 8999999999)
       }
-      const baseTotals = calculateTotals(lines, addOns ?? [])
-      const saleTotals = computeOrderTotals({
-        subtotal: baseTotals.subtotal,
-        discount: promo?.discount ?? 0,
-      })
       const order = {
         id,
         date: new Date().toISOString().slice(0, 10),
         status: 'Menunggu',
-        subtotal: saleTotals.subtotal,
-        total: total ?? saleTotals.total,
-        promo: promo ?? null,
+        total,
         items: [
           ...lines.map(
             (line) =>
@@ -1037,14 +749,7 @@ export function StoreProvider({ children }) {
           ),
         ],
         addOns,
-        totals: {
-          ...baseTotals,
-          subtotal: saleTotals.subtotal,
-          discount: saleTotals.discount,
-          dp: saleTotals.dp,
-          remaining: saleTotals.remaining,
-          total: saleTotals.total,
-        },
+        totals: calculateTotals(lines, addOns ?? []),
         note: '',
         proof: proof ?? null,
         customer: customer ?? null,
@@ -1120,12 +825,6 @@ export function StoreProvider({ children }) {
             price: product.price,
             currency: product.currency,
             image: product.image,
-            // Detail paket ikut dibawa agar bisa ditampilkan di keranjang & checkout.
-            tagline: product.tagline,
-            eyebrow: product.eyebrow,
-            duration: product.duration,
-            description: product.description,
-            features: product.features ?? [],
             lineTotal: product.price * item.qty,
           }
         })
@@ -1136,129 +835,54 @@ export function StoreProvider({ children }) {
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.qty, 0), [cart])
   const cartSubtotal = useMemo(() => cartLines.reduce((sum, line) => sum + line.lineTotal, 0), [cartLines])
 
-  // Identitas nilai konteks dijaga stabil lewat useMemo: provider yang
-  // dirender ulang tanpa perubahan state/aksi tidak lagi memaksa seluruh
-  // konsumen useStore() ikut render ulang.
-  const value = useMemo(
-    () => ({
-      products,
-      projects,
-      linktreeLinks,
-      catalogPage,
-      catalogPackages,
-      promos,
-      cart,
-      cartLines,
-      cartCount,
-      cartSubtotal,
-      profile,
-      settings,
-      orders,
-      templates,
-      auth,
-      clients,
-      expenses,
-      leads,
-      loading,
-      addToCart,
-      updateQty,
-      removeFromCart,
-      clearCart,
-      saveProduct,
-      deleteProduct,
-      saveProject,
-      deleteProject,
-      saveOrder,
-      deleteOrder,
-      setOrderStatus,
-      approveOrder,
-      settleOrder,
-      logSettlementChat,
-      saveTemplate,
-      deleteTemplate,
-      saveClient,
-      deleteClient,
-      saveExpense,
-      deleteExpense,
-      resetAll,
-      placeOrder,
-      login,
-      signUp,
-      logout,
-      setProfile: saveProfile,
-      setSettings,
-      saveHeroSlides,
-      saveLinktreeLink,
-      deleteLinktreeLink,
-      submitPublicLead,
-      saveLead,
-      deleteLead,
-      saveCatalogPage,
-      saveCatalogPackage,
-      deleteCatalogPackage,
-      savePromo,
-      deletePromo,
-    }),
-    [
-      products,
-      projects,
-      linktreeLinks,
-      catalogPage,
-      catalogPackages,
-      promos,
-      cart,
-      cartLines,
-      cartCount,
-      cartSubtotal,
-      profile,
-      settings,
-      orders,
-      templates,
-      auth,
-      clients,
-      expenses,
-      leads,
-      loading,
-      addToCart,
-      updateQty,
-      removeFromCart,
-      clearCart,
-      saveProduct,
-      deleteProduct,
-      saveProject,
-      deleteProject,
-      saveOrder,
-      deleteOrder,
-      setOrderStatus,
-      approveOrder,
-      settleOrder,
-      logSettlementChat,
-      saveTemplate,
-      deleteTemplate,
-      saveClient,
-      deleteClient,
-      saveExpense,
-      deleteExpense,
-      resetAll,
-      placeOrder,
-      login,
-      signUp,
-      logout,
-      saveProfile,
-      setSettings,
-      saveHeroSlides,
-      saveLinktreeLink,
-      deleteLinktreeLink,
-      submitPublicLead,
-      saveLead,
-      deleteLead,
-      saveCatalogPage,
-      saveCatalogPackage,
-      deleteCatalogPackage,
-      savePromo,
-      deletePromo,
-    ],
-  )
+  const value = {
+    products,
+    categories,
+    projects,
+    linktreeLinks,
+    cart,
+    cartLines,
+    cartCount,
+    cartSubtotal,
+    profile,
+    settings,
+    orders,
+    templates,
+    auth,
+    clients,
+    expenses,
+    loading,
+    addToCart,
+    updateQty,
+    removeFromCart,
+    clearCart,
+    saveProduct,
+    deleteProduct,
+    saveCategory,
+    deleteCategory,
+    saveProject,
+    deleteProject,
+    saveOrder,
+    deleteOrder,
+    setOrderStatus,
+    settleOrder,
+    saveTemplate,
+    deleteTemplate,
+    saveClient,
+    deleteClient,
+    saveExpense,
+    deleteExpense,
+    resetAll,
+    placeOrder,
+    login,
+    signUp,
+    logout,
+    setProfile: saveProfile,
+    setSettings,
+    saveHeroSlides,
+    saveLinktreeLink,
+    deleteLinktreeLink,
+  }
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

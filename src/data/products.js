@@ -1,7 +1,8 @@
-// Katalog resmi Masa Poto — photography & videography.
+// Katalog resmi Waktu Foto — layanan photobooth.
 // Nilai `price` adalah rupiah penuh; semua label harga dibentuk dari angka ini.
 
 export const HOME_IMG = '/assets/home'
+export const HV_IMG = '/assets/homeview/overview'
 
 // Contoh: 1700000 → "IDR. 1.700.000" (bukan "IDR. 1.7").
 export function formatMoney(value) {
@@ -10,98 +11,240 @@ export function formatMoney(value) {
 }
 
 // formatPrice dipakai seluruh halaman. Harga selalu diambil dari angka `price`
-// (rupiah penuh) agar label kartu, keranjang, dan DP tidak bisa berbeda; objek
-// produk/paket juga boleh diteruskan langsung sebagai nilai.
-export function formatPrice(value) {
-  if (value && typeof value === 'object') return formatPrice(value.price)
+// agar label kartu, keranjang, dan DP tidak bisa berbeda.
+export function formatPrice(value, currency = 'IDR') {
+  if (currency && typeof currency === 'object') {
+    return formatPrice(currency.price, currency.currency)
+  }
+  if (value && typeof value === 'object') {
+    return formatPrice(value.price, value.currency)
+  }
   return formatMoney(value)
 }
 
 export function formatProductPrice(product) {
-  return formatPrice(product?.price)
+  return formatPrice(product?.price, product?.currency)
 }
 
 const FAM = `${HOME_IMG}/cj/fam-gallery`
+const TV = `${HOME_IMG}/cj/tv-gallery`
 
-// Gambar paket memakai dokumentasi acara yang sudah ada.
+// Gambar bundling memakai dokumentasi acara, bukan promo produk Apple.
 const BUNDLE_COVER = `${FAM}/07468cfa-470x264.jpg`
 const BUNDLE_IMAGE = `${FAM}/5d9f70ce-470x264.jpg`
 const BUNDLE_HELLO = `${FAM}/77e9dcc1-470x264.jpg`
 const BUNDLE_VIDEO = `${FAM}/b332c4a7-470x264.jpg`
 const BUNDLE_GROUP = `${FAM}/c464e100-470x264.jpg`
 
-export const BRAND_STATEMENT = 'Setiap momen berjalan dengan caranya sendiri—membawa sesuatu yang tak selalu bisa dijelaskan. Kami tidak tergesa memahaminya, melainkan tinggal lebih lama di dalamnya, hingga ia menemukan bentuknya sendiri untuk disampaikan. Kami bukan sekadar melihat, kami memahami apa yang ingin diingat.'
+const BASE = {
+  iphone: `${HOME_IMG}/iphone-family/a/hero_iphone_family__be5jkzxszb1e`,
+  macbook: `${HOME_IMG}/macbook-neo/a/hero_macbook_neo__brhaeuyu3fzm`,
+  watch: `${HOME_IMG}/apple-watch-series-12/a/hero_apple_watch_series_12__n9rln7bzvwya`,
+  ipad: `${HOME_IMG}/ipad/a/promo_ipad__d9p5bux2okuq`,
+  airpods: `${HOME_IMG}/airpods-pro-3/a/promo_airpods_pro_3__e4755qofhnyq`,
+  card: `${HOME_IMG}/apple-card/a/promo_apple_card__d8xz4kd4evwy`,
+  upgrade: `${HOME_IMG}/apple-upgrade/a/promo_apple_upgrade__jvn6udm4tx2e`,
+  upgradeStart: `${HOME_IMG}/apple-upgrade/a/promo_apple_upgrade_startframe__e9bf3nb054ae`,
+  holiday: `${HOME_IMG}/holiday-2026/a/promo_holiday_2026_pink__cr9g3kr3ygq6`,
+  homeview: `${HOME_IMG}/apple-homeview/a/promo_apple_homeview_animated__2tawhzlcoaau`,
+}
 
-export const PAYMENT_SUMMARY = 'DP 50% · pelunasan 3 hari sebelum sesi'
+const shot = (key, size = 'large') => `${BASE[key]}_${size}.jpg`
 
-// SOP kerja yang ditampilkan langsung di kartu katalog.
-export const WORK_SOP = [
-  'DP 50% diterima, lalu tanggal sesi dikunci.',
-  'Concept & meeting setelah DP dikonfirmasi.',
-  'Pelunasan 3 hari sebelum pengambilan gambar.',
-  'Editing foto & video maksimal 2 minggu.',
-  'Revisi video 1 kali untuk kesalahan minor.',
-  'Produksi album maksimal 1 bulan.',
+// ---------- Paket 1 — Photobooth ----------
+
+const photoboothFeatures = [
+  '1 Operator',
+  '1 Asisten',
+  'Unlimited Print',
+  'Template',
+  'Frame Photobooth',
 ]
 
-// Filter katalog dipakai halaman /paket dan /katalog-paket agar labelnya sama.
-export const PACKAGE_FILTERS = [
-  { slug: 'semua', label: 'Semua', match: () => true },
-  { slug: 'prewedding-photo', label: 'Pre-Wedding Photo', match: (p) => p.category === 'Pre-Wedding Photography' },
-  { slug: 'prewedding-av', label: 'Pre-Wedding Photo & Video', match: (p) => p.category === 'Pre-Wedding Photo & Video' },
-  { slug: 'engagement', label: 'Engagement / Sangjit', match: (p) => p.category === 'Engagement / Sangjit' },
-  { slug: 'wedding', label: 'Wedding', match: (p) => p.category === 'Wedding Session' },
-  { slug: 'intimate', label: 'Wedding Intimate', match: (p) => p.category === 'Wedding Intimate' },
-]
-
-// Alur pemesanan yang dipakai di halaman paket.
-export const SOP_STEPS = [
+const photoboothHighlights = [
   {
-    title: 'Pilih paket & bayar DP 50%.',
-    text: 'Tanggal pengambilan gambar akan kami kunci setelah pembayaran awal sebesar 50% diterima.',
+    title: '1 Operator.',
+    text: 'Petugas menemani tamu berpose sepanjang sesi.',
+    image: `${HV_IMG}/highlights/homeview__ecsonx3480eq_large.jpg`,
   },
   {
-    title: 'Konsep & meeting.',
-    text: 'Pengembangan ide dimulai setelah DP diterima. Diskusi dilakukan kolaboratif, daring maupun luring, sesuai kesepakatan.',
+    title: '1 Asisten.',
+    text: 'Asisten membantu antrean, cetak, dan kerapian booth.',
+    image: `${HV_IMG}/highlights/connected__c85svrlz652e_large.jpg`,
   },
   {
-    title: 'Sesi pengambilan gambar.',
-    text: 'Pelunasan wajib diterima 3 hari sebelum tanggal sesi. Tanpa pelunasan, kami berhak membatalkan sesi.',
+    title: 'Unlimited Print.',
+    text: 'Cetak foto sepuasnya selama acara berlangsung.',
+    image: `${HV_IMG}/highlights/dashboard__d7v1zkoeeiwm_large.jpg`,
   },
   {
-    title: 'Editing & produksi.',
-    text: 'Foto dan video selesai maksimal 2 minggu, album maksimal 1 bulan. Revisi video hanya satu kali untuk kesalahan minor.',
+    title: 'Template.',
+    text: 'Desain template disiapkan sesuai kebutuhan acara.',
+    image: `${HV_IMG}/highlights/highlights_multiuser_startframe__j4m9hrlyly62_large.jpg`,
+  },
+  {
+    title: 'Frame Photobooth.',
+    text: 'Frame tersedia untuk setiap hasil foto.',
+    image: `${HV_IMG}/highlights/sound_visuals__fwon9gpkimye_large.jpg`,
   },
 ]
 
-// Syarat dan detail lain mengikuti naskah Creative Rates Masa Poto.
-export const PAYMENT_TERMS = [
-  'Tanggal pengambilan gambar akan kami kunci setelah pembayaran awal sebesar 50% diterima.',
-  'Pelunasan wajib diterima oleh pihak Masa Poto 3 hari sebelum tanggal pengambilan gambar.',
-  'Apabila pelunasan belum diterima hingga batas waktu tersebut, pihak Masa Poto berhak membatalkan sesi pengambilan gambar.',
-  'Uang muka yang telah dibayarkan bersifat non-refundable apabila terjadi pembatalan sepihak atau kegagalan pelunasan.',
-  'Jika terjadi perubahan tanggal pengambilan gambar di kemudian hari, kewajiban pelunasan tetap merujuk pada jadwal awal yang telah ditentukan.',
+const photoboothGallery = [
+  { image: `${HV_IMG}/entertainment/facetime__ezjuacbus9ci_large.jpg`, caption: 'Tamu berpose bersama operator.' },
+  { image: `${HV_IMG}/entertainment/entertainment_audio__b96cfwo6x17m_large.png`, caption: 'Suasana booth sepanjang acara.' },
+  { image: `${HV_IMG}/cooking/cooking__20d5yu8zmpeq_large.png`, caption: 'Hasil cetak langsung jadi.' },
+  { image: `${HV_IMG}/cooking/handoff__buvom1deupua_large.png`, caption: 'Unlimited print untuk semua tamu.' },
+  { image: `${HV_IMG}/faces/faces_enhanced__bte4md07g7ua_large.png`, caption: 'Frame photobooth siap dibagikan.' },
+  { image: `${HV_IMG}/experiences/carousel_startframe__gg8ez6d3the2_large.jpg`, caption: 'Booth jadi pusat perhatian.' },
 ]
 
-export const CONCEPT_TERMS =
-  'Proses pengembangan ide dan konsep akan dimulai setelah pembayaran awal sebesar 50% (DP) dari total nilai kerja sama diterima. Pembahasan konsep secara lebih detail dilakukan setelah pembayaran tersebut dikonfirmasi. Selanjutnya, proses diskusi dan pengembangan dilakukan secara kolaboratif untuk memastikan hasil sesuai kebutuhan. Sesi meeting dijadwalkan berdasarkan kesepakatan bersama, baik secara daring maupun luring.'
+// ---------- Paket 2 — Hellobooth ----------
 
-export const PRODUCTION_TERMS =
-  'Tahap produksi dan editing foto serta video maksimal 2 minggu. Jika ada permintaan khusus untuk musik dalam video, sampaikan pada kami menjelang sesi photoshoot. Untuk video berlaku 1 kali revisi untuk kesalahan minor dan tidak diperkenankan revisi mayor yang mengakibatkan editing ulang dari awal. Tahap produksi album maksimal 1 bulan.'
+const helloboothFeatures = ['1 Operator', 'Telephone', 'Template']
+
+const helloboothHighlights = [
+  {
+    title: '1 Operator.',
+    text: 'Satu petugas menemani sesi foto dari awal sampai selesai.',
+    image: shot('iphone', 'largetall'),
+  },
+  {
+    title: 'Telephone.',
+    text: 'Konsep telepon unik yang membuat tamu lebih leluasa berpose.',
+    image: shot('iphone', 'mediumtall'),
+  },
+  {
+    title: 'Template.',
+    text: 'Template foto disiapkan sesuai tema acara.',
+    image: shot('iphone', 'medium'),
+  },
+]
+
+const helloboothGallery = [
+  { image: shot('iphone', 'large'), caption: 'Hellobooth saat acara berlangsung.' },
+  { image: shot('iphone', 'largetall'), caption: 'Konsep telephone yang mengasyikkan.' },
+  { image: shot('iphone', 'mediumtall'), caption: 'Operator membantu tamu berpose.' },
+  { image: shot('iphone', 'medium'), caption: 'Template siap dipakai.' },
+  { image: `${FAM}/07468cfa-470x264.jpg`, caption: 'Hasil foto favorite tamu.' },
+  { image: `${FAM}/5d9f70ce-470x264.jpg`, caption: 'Momen singkat yang menyenangkan.' },
+]
+
+// ---------- Paket 3 — Videobooth 360 ----------
+
+const videoboothFeatures = [
+  'Spinner stage diameter 100 cm',
+  '4 Standing Light RGB',
+  'Shoot by iPhone 13',
+  'Accessories (bubble gun, moneygun, sunglasses, hat, etc.)',
+  'Standing barrier',
+  '2 Crew',
+  'Free design template & sound',
+  'Barcode and Airdrop for sharing',
+  'Cloud storage',
+]
+
+const videoboothHighlights = [
+  {
+    title: 'Spinner stage diameter 100 cm.',
+    text: 'Panggung putar yang cukup luas untuk satu atau beberapa orang.',
+    image: `${HV_IMG}/experiences/carousel_startframe__gg8ez6d3the2_large.jpg`,
+  },
+  {
+    title: '4 Standing Light RGB.',
+    text: 'Empat lampu berwarna membuat hasil video lebih terang dan berwarna.',
+    image: `${HV_IMG}/highlights/highlights_siri_startframe__fdrc1551ddiu_large.jpg`,
+  },
+  {
+    title: 'Shoot by iPhone 13.',
+    text: 'Rekaman memakai iPhone 13 agar kualitas tetap tajam.',
+    image: shot('iphone', 'medium'),
+  },
+  {
+    title: 'Accessories.',
+    text: 'Bubble gun, moneygun, sunglasses, hat, dan masih banyak lagi.',
+    image: `${HV_IMG}/highlights/connected__c85svrlz652e_large.jpg`,
+  },
+  {
+    title: '2 Crew & standing barrier.',
+    text: 'Dua kru menemani sesi dan menjaga area tetap aman.',
+    image: `${HV_IMG}/highlights/dashboard__d7v1zkoeeiwm_large.jpg`,
+  },
+  {
+    title: 'Free design template & sound.',
+    text: 'Template dan musik bisa dipilih tanpa biaya tambahan.',
+    image: `${HV_IMG}/highlights/sound_visuals__fwon9gpkimye_large.jpg`,
+  },
+  {
+    title: 'Barcode and Airdrop for sharing.',
+    text: 'Video langsung dibagikan lewat barcode atau Airdrop.',
+    image: shot('watch', 'medium'),
+  },
+  {
+    title: 'Cloud storage.',
+    text: 'Seluruh video tersimpan di cloud dan mudah diunduh.',
+    image: shot('airpods', 'medium'),
+  },
+]
+
+const videoboothGallery = [
+  { image: `${HV_IMG}/experiences/carousel_startframe__gg8ez6d3the2_large.jpg`, caption: 'Spinner stage 100 cm saat dipakai.' },
+  { image: `${HV_IMG}/highlights/highlights_siri_startframe__fdrc1551ddiu_large.jpg`, caption: 'Cahaya RGB dari empat standing light.' },
+  { image: `${TV}/0fe6e0de-1250x668sr.jpg`, caption: 'Rekaman langsung dari iPhone 13.' },
+  { image: `${TV}/1bbf96d4-1250x668sr.jpg`, caption: 'Aksesoris membuat video makin seru.' },
+  { image: `${TV}/24ee6b2e-1250x668sr.jpg`, caption: 'Hasil siap dibagikan lewat barcode.' },
+  { image: shot('airpods', 'large'), caption: 'Arsip video tersimpan di cloud.' },
+]
+
+// ---------- Paket 4 — Bundling ----------
+
+const bundlingFeatures = ['Photobooth', 'Hellobooth', 'Videobooth 360']
+
+const bundlingHighlights = [
+  {
+    title: 'Photobooth.',
+    text: 'Operator, asisten, unlimited print, template, dan frame photobooth.',
+    image: BUNDLE_COVER,
+  },
+  {
+    title: 'Hellobooth.',
+    text: 'Sesi foto konsep telephone dengan satu operator dan template.',
+    image: BUNDLE_HELLO,
+  },
+  {
+    title: 'Videobooth 360.',
+    text: 'Spinner stage, lampu RGB, dua kru, dan video siap dibagikan.',
+    image: BUNDLE_VIDEO,
+  },
+  {
+    title: 'Satu paket, tiga pengalaman.',
+    text: 'Lebih praktis daripada memesan setiap layanan terpisah.',
+    image: BUNDLE_GROUP,
+  },
+]
+
+const bundlingGallery = [
+  { image: BUNDLE_COVER, caption: 'Tiga booth dalam satu paket.' },
+  { image: BUNDLE_IMAGE, caption: 'Photobooth dengan cetak tanpa batas.' },
+  { image: BUNDLE_HELLO, caption: 'Hellobooth untuk suasana yang berbeda.' },
+  { image: BUNDLE_VIDEO, caption: 'Videobooth 360 sebagai pusat acara.' },
+  { image: BUNDLE_GROUP, caption: 'Tamu bebas berpindah dari satu booth ke booth lain.' },
+]
+
+const ACC = {
+  photobooth: { name: 'Photobooth', image: BUNDLE_COVER },
+  hellobooth: { name: 'Hellobooth', image: BUNDLE_HELLO },
+  videobooth: { name: 'Videobooth 360', image: BUNDLE_VIDEO },
+  bundling: { name: 'Bundling', image: BUNDLE_IMAGE },
+}
+
+export const PAYMENT_TERMS = ['Down payment 30%', 'Full payment H-3']
 export const ADD_ONS = [
   {
-    id: 'extra-hours-photo',
-    label: 'Tambahan waktu photo',
-    price: 400_000,
-    unit: 'Jam',
-    detail: `${formatPrice(400_000)} / Jam`,
-  },
-  {
-    id: 'extra-hours-photo-video',
-    label: 'Tambahan waktu photo & video',
-    price: 600_000,
-    unit: 'Jam',
-    detail: `${formatPrice(600_000)} / Jam`,
+    id: 'extra-hours',
+    label: 'Extra Hours',
+    price: 1_000_000,
+    unit: 'Hour',
+    detail: `${formatPrice(1_000_000)}/Hour`,
   },
 ]
 
@@ -112,37 +255,90 @@ export function createAddOnState() {
 
 export const DEFAULT_PRODUCTS = [
   {
-    id: 'prewedding-photo-half', name: 'PRE-WEDDING PHOTO · HALF DAY', eyebrow: 'Pre-Wedding Session', tagline: 'Half Day Session', duration: 'Max. 6 hours', description: 'Sesi pre-wedding fotografi setengah hari dengan konsultasi konsep dan moodboard.', features: ['1 Photographer', '1 Assist', '2 Location', '1 or 2 Looks (Outfit)', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive'], price: 2500000, priceLabel: 'Rp.2.500.000', currency: 'IDR', category: 'Pre-Wedding Photography', stock: 20, image: BUNDLE_COVER, hero: BUNDLE_COVER, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
+    id: 'paket-photobooth',
+    name: 'PHOTOBOOTH',
+    eyebrow: 'Paket 1',
+    tagline: 'Max 3 hours',
+    duration: 'Max 3 hours',
+    description: 'Cetak foto langsung di lokasi. Operator dan asisten menemani tamu, dengan unlimited print, template, dan frame photobooth.',
+    features: photoboothFeatures,
+    price: 1700000,
+    priceLabel: 'IDR. 1.700.000',
+    currency: 'IDR',
+    category: 'Photobooth',
+    stock: 20,
+    image: shot('homeview', 'large'),
+    hero: `${HV_IMG}/highlights/homeview__ecsonx3480eq_large.jpg`,
+    colors: [],
+    capacities: [],
+    highlights: photoboothHighlights,
+    gallery: photoboothGallery,
+    accessories: [ACC.hellobooth, ACC.videobooth],
   },
   {
-    id: 'prewedding-photo-one', name: 'PRE-WEDDING PHOTO · ONE DAY', eyebrow: 'Pre-Wedding Session', tagline: 'One Day Session', duration: 'Max. 10 hours', description: 'Sesi pre-wedding fotografi seharian penuh dengan dua lokasi dan hingga tiga look.', features: ['1 Photographer', '1 Assist', '2 Location', '1 or 3 Looks (Outfit)', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive'], price: 3000000, priceLabel: 'Rp.3.000.000', currency: 'IDR', category: 'Pre-Wedding Photography', stock: 20, image: BUNDLE_IMAGE, hero: BUNDLE_IMAGE, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
+    id: 'paket-hellobooth',
+    name: 'HELLOBOOTH',
+    eyebrow: 'Paket 2',
+    tagline: 'Max 3 hours',
+    duration: 'Max 3 hours',
+    description: 'Konsep telephone yang bikin tamu leluasa berpose. Operator dan template disiapkan sesuai tema acara.',
+    features: helloboothFeatures,
+    price: 1000000,
+    priceLabel: 'IDR. 1.000.000',
+    currency: 'IDR',
+    category: 'Hellobooth',
+    stock: 20,
+    image: shot('iphone', 'large'),
+    hero: `${HV_IMG}/entertainment/facetime__ezjuacbus9ci_large.jpg`,
+    colors: [],
+    capacities: [],
+    highlights: helloboothHighlights,
+    gallery: helloboothGallery,
+    accessories: [ACC.photobooth, ACC.videobooth],
   },
   {
-    id: 'prewedding-av-half', name: 'PRE-WEDDING PHOTO & VIDEO · HALF DAY', eyebrow: 'Pre-Wedding Session', tagline: 'Half Day Session', duration: 'Max. 6 hours', description: 'Sesi fotografi dan videografi setengah hari lengkap dengan teaser dan clip film pendek.', features: ['1 Photographer + 1 Videographer', '1 Assist', '2 Location', '1 or 2 Looks (Outfit)', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive', '1-2 minutes clip + 30-60 second teaser video'], price: 3500000, priceLabel: 'Rp.3.500.000', currency: 'IDR', category: 'Pre-Wedding Photo & Video', stock: 15, image: BUNDLE_VIDEO, hero: BUNDLE_VIDEO, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
+    id: 'paket-videobooth-360',
+    name: 'VIDEOBOOTH 360',
+    eyebrow: 'Paket 3',
+    tagline: 'Max 3 hours',
+    duration: 'Max 3 hours',
+    description:
+      'Spinner stage 100 cm, 4 standing light RGB, dan rekaman iPhone 13. Video dibagikan lewat barcode atau Airdrop, dengan template dan musik tanpa biaya tambahan.',
+    features: videoboothFeatures,
+    price: 1700000,
+    priceLabel: 'IDR. 1.700.000',
+    currency: 'IDR',
+    category: 'Videobooth',
+    stock: 15,
+    image: `${HV_IMG}/experiences/carousel_startframe__gg8ez6d3the2_large.jpg`,
+    hero: `${TV}/1bbf96d4-1250x668sr.jpg`,
+    colors: [],
+    capacities: [],
+    highlights: videoboothHighlights,
+    gallery: videoboothGallery,
+    accessories: [ACC.photobooth, ACC.hellobooth],
   },
   {
-    id: 'prewedding-av-one', name: 'PRE-WEDDING PHOTO & VIDEO · ONE DAY', eyebrow: 'Pre-Wedding Session', tagline: 'One Day Session', duration: 'Max. 10 hours', description: 'Sesi fotografi dan videografi seharian penuh dengan dua lokasi dan hingga tiga look.', features: ['1 Photographer + 1 Videographer', '1 Assist', '2 Location', '1 or 3 Looks (Outfit)', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive', '1-3 minutes clip + 30-60 second teaser video'], price: 4000000, priceLabel: 'Rp.4.000.000', currency: 'IDR', category: 'Pre-Wedding Photo & Video', stock: 15, image: BUNDLE_HELLO, hero: BUNDLE_HELLO, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
-  },
-  {
-    id: 'engagement-gold', name: 'ENGAGEMENT GOLD', eyebrow: 'Engagement / Sangjit', tagline: 'Gold Package', duration: 'Max. 5 hours', description: 'Paket fotografi engagement atau sangjit untuk dokumentasi hangat dalam satu sesi.', features: ['1 Photographer', 'All edited selected & all RAW in JPEG via GDrive'], price: 1500000, priceLabel: 'Rp.1.500.000', currency: 'IDR', category: 'Engagement / Sangjit', stock: 20, image: BUNDLE_COVER, hero: BUNDLE_COVER, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
-  },
-  {
-    id: 'engagement-platinum', name: 'ENGAGEMENT PLATINUM', eyebrow: 'Engagement / Sangjit', tagline: 'Platinum Package', duration: 'Max. 5 hours', description: 'Paket fotografi dan videografi engagement atau sangjit dengan teaser video.', features: ['1 Photographer', '1 Videographer', '1 Minute teaser video', 'All edited selected & all RAW in JPEG via GDrive'], price: 2500000, priceLabel: 'Rp.2.500.000', currency: 'IDR', category: 'Engagement / Sangjit', stock: 15, image: BUNDLE_GROUP, hero: BUNDLE_GROUP, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
-  },
-  {
-    id: 'wedding-silver', name: 'WEDDING SILVER', eyebrow: 'Wedding Session', tagline: 'Silver Package', duration: 'Max. 8 hours', description: 'Paket wedding half day dengan dokumentasi foto, konsultasi konsep, dan album kolase.', features: ['1 Photographer', '1 Assist', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive', '10 sheet album collage'], price: 3000000, priceLabel: 'Rp.3.000.000', currency: 'IDR', category: 'Wedding Session', stock: 10, image: BUNDLE_COVER, hero: BUNDLE_COVER, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
-  },
-  {
-    id: 'wedding-standard', name: 'WEDDING STANDARD', eyebrow: 'Wedding Session', tagline: 'Standard Package', duration: 'Max. 8 hours', description: 'Paket dokumentasi wedding half day dengan dua fotografer dan satu videografer.', features: ['2 Photographer', '1 Videographer', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive', '10 sheet album collage', '2-3 minutes clip + 1 minute teaser video'], price: 5500000, priceLabel: 'Rp.5.500.000', currency: 'IDR', category: 'Wedding Session', stock: 10, image: BUNDLE_VIDEO, hero: BUNDLE_VIDEO, colors: [], capacities: [], highlights: [], gallery: [], accessories: [], featured: true
-  },
-  {
-    id: 'wedding-premium', name: 'WEDDING PREMIUM', eyebrow: 'Wedding Session', tagline: 'Premium Package', duration: 'Max. 8 hours', description: 'Paket wedding lengkap dengan tim besar, album, flashdisk, SDE, mini studio, dan frame.', features: ['2 Photographer + 1 Assist', '2 Videographer', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive', '15 sheet album collage', '64GB Flashdisk', '100 edited photos (SDE)', '1 minute akad video (SDE)', '2-5 minutes clip + 1 minute teaser video', '1 Photo Frame 40x60', 'Mini Studio 8x6 m'], price: 8000000, priceLabel: 'Rp.8.000.000', currency: 'IDR', category: 'Wedding Session', stock: 8, image: BUNDLE_GROUP, hero: BUNDLE_GROUP, colors: [], capacities: [], highlights: [], gallery: [], accessories: [], featured: true
-  },
-  {
-    id: 'wedding-intimate-gold', name: 'WEDDING INTIMATE GOLD', eyebrow: 'Wedding Intimate', tagline: 'Gold Package', duration: 'Max. 5 hours', description: 'Paket dokumentasi intimate wedding dengan satu fotografer dan album kolase.', features: ['1 Photographer', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive', '10 sheet album collage'], price: 2500000, priceLabel: 'Rp.2.500.000', currency: 'IDR', category: 'Wedding Intimate', stock: 15, image: BUNDLE_COVER, hero: BUNDLE_COVER, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
-  },
-  {
-    id: 'wedding-intimate-silver', name: 'WEDDING INTIMATE SILVER', eyebrow: 'Wedding Intimate', tagline: 'Silver Package', duration: 'Max. 5 hours', description: 'Paket intimate wedding dengan satu fotografer, satu videografer, album, dan teaser video.', features: ['1 Photographer', '1 Videographer', 'Concept consultation / moodboard', 'All edited selected & all RAW in JPEG via GDrive', '10 sheet album collage', '2 Minute teaser video'], price: 3500000, priceLabel: 'Rp.3.500.000', currency: 'IDR', category: 'Wedding Intimate', stock: 15, image: BUNDLE_HELLO, hero: BUNDLE_HELLO, colors: [], capacities: [], highlights: [], gallery: [], accessories: []
+    id: 'paket-bundling',
+    name: 'Bundling',
+    eyebrow: 'Paket 4',
+    tagline: 'Max 3 hours',
+    duration: 'Max 3 hours',
+    description: 'Photobooth, Hellobooth, dan Videobooth 360 dalam satu pesanan. Lebih praktis daripada memesan tiga layanan terpisah.',
+    features: bundlingFeatures,
+    price: 4100000,
+    priceLabel: 'IDR. 4.100.000',
+    currency: 'IDR',
+    category: 'Bundling',
+    stock: 10,
+    featured: true,
+    image: BUNDLE_IMAGE,
+    hero: BUNDLE_COVER,
+    colors: [],
+    capacities: [],
+    highlights: bundlingHighlights,
+    gallery: bundlingGallery,
+    accessories: [ACC.photobooth, ACC.hellobooth, ACC.videobooth],
   },
 ]
 

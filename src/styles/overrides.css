@@ -1,14 +1,15 @@
 /* @part overrides.css — intentional late refinements: Rapian terakhir, dialog, dashboard/table, invoice and print (original lines 5077-5803). */
 
 /* ==========================================================================
-   Rapian terakhir — Paket dan Dashboard.
+   Rapian terakhir — Paket, detail Layanan, dan Dashboard.
    Aturan ini sengaja di akhir: menyatukan pola yang sudah ada tanpa
    menghapus blok lama yang masih dipakai halaman lain.
    ========================================================================== */
 
 /* ---------- filter pill: satu baris, bisa digeser di layar sempit ---------- */
 
-.pf-page--paket .filter-nav {
+.pf-page--paket .filter-nav,
+.pf-page--layanan-detail .filter-nav {
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
@@ -18,76 +19,16 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.pf-page--paket .filter-nav::-webkit-scrollbar {
+.pf-page--paket .filter-nav::-webkit-scrollbar,
+.pf-page--layanan-detail .filter-nav::-webkit-scrollbar {
   display: none;
 }
 
-.pf-page--paket .filter-nav .chip {
+.pf-page--paket .filter-nav .chip,
+.pf-page--layanan-detail .filter-nav .chip {
   flex: none;
   scroll-snap-align: start;
   white-space: nowrap;
-}
-
-/* ---------- katalog: reveal lebih lembut dan filter satu baris di mobile ---------- */
-
-.pf-page--katalog .page-head.pf-reveal,
-.pf-page--katalog .filter-nav.pf-reveal {
-  translate: 0 12px;
-  transition:
-    opacity 0.8s var(--ease-reveal),
-    translate 0.8s var(--ease-reveal);
-}
-
-.pf-page--katalog .page-head > div:first-child {
-  max-inline-size: 68ch;
-}
-
-.pf-page--katalog .filter-nav {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-behavior: smooth;
-  scroll-padding-inline: 6px;
-  scroll-snap-type: inline proximity;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.pf-page--katalog .filter-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.pf-page--katalog .filter-nav .chip {
-  flex: none;
-  scroll-snap-align: start;
-  white-space: nowrap;
-  transition:
-    background-color 0.24s var(--wf-ease),
-    border-color 0.24s var(--wf-ease),
-    color 0.24s var(--wf-ease),
-    transform 0.24s var(--wf-ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pf-page--katalog .filter-nav .chip:hover {
-    transform: translateY(-1px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pf-page--katalog .page-head.pf-reveal,
-  .pf-page--katalog .filter-nav.pf-reveal {
-    translate: none;
-    transition: none;
-  }
-
-  .pf-page--katalog .filter-nav {
-    scroll-behavior: auto;
-  }
-
-  .pf-page--katalog .filter-nav .chip {
-    transition: none;
-  }
 }
 
 /* ---------- halaman Paket ---------- */
@@ -100,11 +41,15 @@
   min-inline-size: 0;
 }
 
-.pf-page--paket .page-title {
+.pf-page--paket .page-title,
+.pf-page--layanan-detail .page-title,
+.pf-page--layanan-detail .section-heading {
   text-wrap: balance;
 }
 
-.pf-page--paket .page-sub {
+.pf-page--paket .page-sub,
+.pf-page--layanan-detail .info-hero__lead,
+.pf-page--layanan-detail .panel__note {
   max-inline-size: 62ch;
   text-wrap: pretty;
 }
@@ -158,54 +103,65 @@
 
 /* ---------- detail Layanan ---------- */
 
-/* ---------- form leads publik & status leads di dashboard ---------- */
-
-.lead-form-page {
-  display: grid;
-  gap: 20px;
+.pf-page--layanan-detail .info-hero {
+  align-items: center;
 }
 
-.lead-form-page__head {
-  display: grid;
-  gap: 8px;
+.pf-page--layanan-detail .info-hero__img {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 560px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
 }
 
-.lead-form-page__head .page-sub {
-  margin: 0;
+.pf-page--layanan-detail .info-hero__copy .panel__actions {
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.lead-form__error {
+.pf-page--layanan-detail .panel {
+  padding: clamp(20px, 3vw, 32px);
+}
+
+.pf-page--layanan-detail .info-points {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px 28px;
+}
+
+.pf-page--layanan-detail .info-points li {
+  padding-block-start: 14px;
+}
+
+.pf-page--layanan-detail .info-points strong {
   display: block;
-  margin-block-end: 14px;
+  margin-block-end: 4px;
+  font-family: var(--wf-display);
+  font-size: 16px;
+  font-weight: 500;
 }
 
-.lead-form__actions {
+.pf-page--layanan-detail .info-related ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.pf-page--layanan-detail .info-related a {
   display: grid;
   gap: 10px;
-  margin-block-start: 20px;
+  padding: 14px;
+  text-decoration: none;
 }
 
-.lead-status-cell {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
+.pf-page--layanan-detail .info-related img {
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
 }
 
-.lead-status-select {
-  min-block-size: 32px;
-  padding: 4px 8px;
-  font-size: 12px;
-  border-radius: 8px;
-  width: auto;
-}
-
-.catalog-card__body {
-  flex: 1 1 auto;
-  align-content: start;
-}
-
-.catalog-card__price {
-  margin-block-start: auto;
+.pf-page--layanan-detail .info-related__name {
+  font-family: var(--wf-display);
+  font-size: 18px;
+  font-weight: 500;
 }
 
 /* ---------- dialog: area judul melekat saat isi digulir ---------- */
@@ -213,10 +169,6 @@
 .modal__form,
 .modal__body {
   scrollbar-gutter: stable;
-}
-
-.modal__form:has(.checkout__dialoghead) {
-  padding-block-start: 0;
 }
 
 .modal__title {
@@ -230,119 +182,10 @@
 .checkout__dialoghead {
   position: sticky;
   inset-block-start: 0;
-  z-index: 2;
+  z-index: 1;
   background: var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-inline: -28px;
-  padding: 20px 28px 14px;
-  margin-block-end: 18px;
-  border-block-end: 1px solid var(--border);
-}
-
-.checkout__dialoghead .modal__title {
-  margin-block-end: 0;
-}
-
-.checkout__form {
-  display: grid;
-  gap: 16px;
-}
-
-.checkout__form > .panel,
-.checkout__form > .checkout__summary,
-.checkout__form > .checkout__picker {
-  margin: 0;
-}
-
-.checkout__form .panel__title {
-  margin-block-end: 12px;
-  font-size: 18px;
-}
-
-.checkout__form .panel__note {
-  margin-block-end: 14px;
-  font-size: 13px;
-}
-
-.field__req {
-  color: var(--danger);
-  margin-inline-start: 2px;
-}
-
-.checkout-add-wrap {
-  margin-block-start: 14px;
-}
-
-.checkout-add-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-  margin-block-start: 12px;
-}
-
-.checkout-add-btn {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  gap: 2px 10px;
-  align-items: center;
-  width: 100%;
-  padding: 8px 10px;
-  text-align: left;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg);
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .checkout-add-btn:hover {
-    border-color: var(--text);
-  }
-}
-
-.checkout-add-btn img {
-  grid-row: 1 / 3;
-  inline-size: 48px;
-  block-size: 40px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.checkout-add-btn .pick-btn__name {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.checkout-add-btn .pick-btn__price {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.addon-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(108px, auto);
-  align-items: center;
-  gap: 10px 14px;
-}
-
-.addon-item__step {
-  min-inline-size: 36px;
-  padding-inline: 10px;
-}
-
-.addon-item__count {
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  min-inline-size: 4.5ch;
-  text-align: center;
+  padding-block-end: 12px;
+  margin-block-end: 4px;
 }
 
 /* ---------- dashboard ---------- */
@@ -507,8 +350,12 @@
 }
 
 .badge--ditolak {
-  background: color-mix(in srgb, var(--danger) 15%, var(--bg));
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
   color: #c20000;
+}
+
+[data-theme="dark"] .badge--ditolak {
+  color: #ff7a7a;
 }
 
 .filter-bar {
@@ -571,7 +418,7 @@
   border: 1px solid var(--border);
   border-radius: var(--pill);
   background: var(--bg-secondary);
-  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition: background 160ms ease, border-color 160ms ease;
 }
 
 .switch input[type="checkbox"]::before {
@@ -583,7 +430,7 @@
   block-size: 18px;
   border-radius: 50%;
   background: var(--text-secondary);
-  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+  transition: transform 160ms ease, background 160ms ease;
 }
 
 .switch input[type="checkbox"]:checked {
@@ -597,7 +444,7 @@
 }
 
 .switch input[type="checkbox"]:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent) 45%, var(--bg));
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
   outline-offset: 2px;
 }
 
@@ -621,7 +468,7 @@
   display: inline-block;
   padding: 4px 10px;
   border-radius: var(--pill);
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
   font-size: 12px;
 }
@@ -657,7 +504,7 @@
   color: #16161a;
   border: 1px solid #e7e7ea;
   border-radius: 8px;
-  box-shadow: 0 16px 44px #ececec;
+  box-shadow: 0 16px 44px rgba(17, 18, 19, 0.08);
 }
 
 .invoice-sheet__identity {
@@ -930,7 +777,9 @@
   .gnav__toggle {
     min-inline-size: 44px;
   }
+}
 
+@media (max-width: 833px) {
   .gnav__menu a {
     padding-block: 15px;
   }
@@ -965,7 +814,8 @@
   .wf-package__num,
   .pd-eyebrow,
   .pf-page .pd-eyebrow,
-  .project-grid .cat-card__body .pd-eyebrow {
+  .project-grid .cat-card__body .pd-eyebrow,
+  .home-cards .cat-card__body .pd-eyebrow {
     font-size: 11px;
   }
 
@@ -998,333 +848,85 @@
   }
 }
 
-/* Semua halaman publik: proporsi lebih ringkas, rapat, dan rapi di ponsel,
-   tanpa mengecilkan teks isi di bawah 12px atau mengorbankan area sentuh. */
+/* Semua halaman: proporsi lebih kecil dan rapat di ponsel, tanpa mengecilkan
+   teks isi di bawah 11px. */
 @media (max-width: 560px) {
-  .wf-hero {
-    height: 175dvh;
-    margin-bottom: -40dvh;
-  }
-
-  .wf-hero__head {
-    top: 11dvh;
-  }
-
   .wf-hero__title {
-    font-size: clamp(30px, 8.5vw, 36px);
-  }
-
-  .wf-hero__note {
-    font-size: 13px;
-    max-width: 28ch;
-  }
-
-  .wf-reel {
-    top: 52dvh;
-    width: 92%;
-  }
-
-  .wf-reel__ui {
-    padding: 10px 12px;
-    gap: 8px;
+    font-size: 38px;
   }
 
   .wf-h2,
   .wf-sech .wf-h2,
-  .wf-process__head .wf-h2 {
-    font-size: 24px;
-    line-height: 1.12;
+  .wf-process__head .wf-h2,
+  .wf-words__head .wf-h2 {
+    font-size: 30px;
+    line-height: 1.05;
+  }
+
+  .wf-services__title,
+  .wf-svc__head h3 {
+    font-size: 32px;
+  }
+
+  .wf-score__num {
+    font-size: 36px;
   }
 
   .wf-cta__title {
-    font-size: 26px;
+    font-size: 36px;
   }
 
   .wf-about {
-    padding: 36px var(--wf-pad);
+    padding: 7vh var(--wf-pad);
   }
 
   .wf-work,
   .wf-packages,
-  .wf-process {
-    padding: 36px var(--wf-pad);
+  .wf-process,
+  .wf-words {
+    padding: 8vh var(--wf-pad);
+  }
+
+  .wf-services {
+    padding: 8vh var(--wf-pad) 0;
   }
 
   .wf-cta {
-    padding: 40px var(--wf-pad);
+    padding: 9vh var(--wf-pad);
   }
 
-  .wf-cards {
-    gap: 18px 12px;
-  }
-
-  .wf-about__text {
-    font-size: 20px;
-    line-height: 1.25;
-  }
-
-  .wf-about__note {
-    font-size: 13px;
-  }
-
-  .wf-card__img {
-    aspect-ratio: 4 / 3;
-    border-radius: 12px;
-  }
-
-  .wf-card__name {
-    font-size: 14px;
-  }
-
-  .wf-card__sub {
-    font-size: 12px;
-  }
-
-  .wf-card__tags i {
-    font-size: 10.5px;
-    padding: 3px 8px;
-  }
-
-  .wf-step {
-    padding-block: 14px;
-  }
-
-  .wf-step h3 {
-    font-size: 16px;
-  }
-
-  .wf-step p {
-    font-size: 13px;
-  }
-
-  .wf-cta__sub {
-    font-size: 13px;
+  .wf-pair {
+    gap: 4vh;
   }
 
   .wf-sech .wf-btn {
-    margin-block-start: 10px;
-  }
-
-  .wf-btn,
-  .pf-page .btn {
-    min-block-size: 40px;
-    padding: 8px 14px;
-    font-size: 13px;
-  }
-
-  .wf-btn--big {
-    padding: 10px 18px;
-    font-size: 14px;
-  }
-
-  .wf-package__body,
-  .pf-page .cat-card__body,
-  .pf-page .catalog-card__body {
-    padding: 12px 14px;
-    gap: 6px;
-  }
-
-  .wf-package__body {
-    min-height: 0;
-  }
-
-  .wf-package__foot {
-    padding: 10px 14px 12px;
-    gap: 8px;
-  }
-
-  .wf-package__img,
-  .pf-page .tile__img,
-  .pf-page .catalog-card__img {
-    aspect-ratio: 16 / 10;
-  }
-
-  .pf-page {
-    padding-block: 20px 44px;
-    padding-inline: 14px;
-  }
-
-  .pf-page .page-head {
-    margin-block-end: 14px;
-    gap: 10px;
+    margin-block-start: 14px;
   }
 
   .pf-page .page-title {
-    font-size: 24px;
-    line-height: 1.15;
-  }
-
-  .pf-page .page-sub {
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 30px;
   }
 
   .pf-page .section-heading {
-    font-size: 20px;
+    font-size: 26px;
   }
 
   .pf-page .pd-title,
   .pf-page--detail .pd-title {
-    font-size: 24px;
+    font-size: 32px;
   }
 
   .pf-page .tile__title {
-    font-size: 18px;
+    font-size: 24px;
   }
 
-  .pf-page .cat-card__body h2,
   .pf-page .cat-card__body h3,
-  .pf-page .catalog-card__title {
-    font-size: 17px;
-    line-height: 1.25;
+  .pf-page .pkg-card__title {
+    font-size: 20px;
   }
 
-  .pf-page .cat-card,
-  .pf-page .catalog-card {
-    border-radius: 14px;
-  }
-
-  .pf-page .catalog-card__name,
-  .pf-page .catalog-card__duration,
-  .pf-page .catalog-card__features,
-  .pf-page .catalog-card__sop {
-    font-size: 12.5px;
-    gap: 4px;
-  }
-
-  .pf-page .catalog-card__subtitle {
-    margin-block-start: 4px;
-    font-size: 11px;
-  }
-
-  .pf-page .cat-card__body p,
-  .pf-page .catalog-card__desc,
-  .pf-page .link-inline {
-    font-size: 13px;
-    line-height: 1.5;
-  }
-
-  .pf-page .info-points {
-    gap: 10px;
-    font-size: 13px;
-  }
-
-  .pf-page .info-points li {
-    padding-block: 8px;
-  }
-
-  .pf-page .panel__actions {
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-block-start: 14px;
-  }
-
-  .pf-page--detail .pd-hero {
-    padding-top: 16px;
-  }
-
-  .pf-page--detail .pd-tagline {
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .pf-page--detail .pd-hero__img {
-    aspect-ratio: 16 / 10;
-    border-radius: 16px;
-    margin-top: 16px;
-  }
-
-  .pf-page--detail .panel p {
-    font-size: 13.5px;
-    line-height: 1.6;
-  }
-
-  .pf-page .gallery {
-    margin-top: 28px;
-  }
-
-  .pf-page .gallery__grid {
-    gap: 10px;
-  }
-
-  .pf-page .gallery__item img {
-    border-radius: 12px;
-  }
-
-  .pf-page .gallery__item figcaption {
-    font-size: 11.5px;
-  }
-
-  .footer__note {
-    font-size: 13px;
-  }
-
-  .footer__col a {
-    font-size: 12.5px;
-  }
-
-  .footer__legal {
-    font-size: 11.5px;
-  }
-
-  .pf-page .catalog-card__price {
-    font-size: 16px;
-  }
-
-  .pf-page .filter-nav {
-    gap: 6px;
-    margin-block-end: 12px;
-  }
-
-  .pf-page .filter-nav .chip {
-    min-block-size: 36px;
-    padding: 6px 12px;
-    font-size: 12px;
-  }
-
-  .pf-page--paket .pkg-cartbar {
-    min-block-size: 52px;
-    padding: 10px 14px;
-    gap: 8px 12px;
-    font-size: 13px;
-  }
-
-  .pf-page--paket .pkg-added {
-    font-size: 12px;
-    margin-block: 6px 12px;
-  }
-
-  .pf-page--katalog .catalog-group,
-  .pf-page--paket .catalog-group {
-    margin-block: 18px;
-  }
-
-  .pf-page--katalog .catalog-group__title,
-  .pf-page--paket .catalog-group__title {
-    font-size: 19px;
-  }
-
-  .pf-page .wf-package-grid {
-    gap: 12px;
-  }
-
-  .pf-page .pkg-sop {
-    margin: 16px 0;
-  }
-
-  .pf-page .pkg-sop__step {
-    grid-template-columns: 28px minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .pf-page .pkg-sop__step h3 {
-    font-size: 14px;
-  }
-
-  .pf-page .pkg-sop__step p,
-  .pf-page .pkg-notes__text {
-    font-size: 12.5px;
-    line-height: 1.55;
+  .page-head {
+    margin-block-end: 20px;
   }
 
   p.page-sub a {
@@ -1398,7 +1000,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 735px) {
   .invoice-sheet__meta {
     grid-template-columns: 1fr;
   }
@@ -1656,6 +1258,11 @@
 
 /* ---------- editor item invoice ---------- */
 
+.li-editor {
+  display: grid;
+  gap: 14px;
+}
+
 .li-editor__head {
   display: flex;
   flex-wrap: wrap;
@@ -1697,12 +1304,18 @@
   min-inline-size: 180px;
   padding-inline: 0;
   border: 0;
-  background: var(--bg);
+  background: transparent;
 }
 
 .li-table-wrap {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+}
+
+.li-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
 }
 
 .li-table th,
@@ -1730,6 +1343,10 @@
   inline-size: 78px;
 }
 
+.li-col-price {
+  inline-size: 132px;
+}
+
 .li-col-act {
   inline-size: 56px;
   text-align: right;
@@ -1749,6 +1366,11 @@
 
 .li-input--qty {
   text-align: center;
+}
+
+.li-input--price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .li-total {
@@ -1842,7 +1464,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 720px) {
   .li-table {
     display: none;
   }
@@ -1857,6 +1479,19 @@
 }
 
 /* ---------- form invoice ---------- */
+
+.inv-form__error {
+  margin-block-end: 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+[data-theme="dark"] .inv-form__error {
+  color: #ff8080;
+}
 
 .inv-form__static {
   display: flex;
@@ -1890,12 +1525,30 @@
   font-size: 14px;
 }
 
+.inv-summary dt {
+  color: var(--text-secondary);
+}
+
+.inv-summary dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-summary > div.is-discount dd {
+  color: #1d7a35;
+}
+
 .inv-summary__grand,
 .inv-summary__grand dt,
 .inv-summary__grand dd {
   font-size: 16px;
   font-weight: 700;
   color: var(--text);
+}
+
+.inv-summary__balance.is-paid dd {
+  color: #1d7a35;
 }
 
 /* ---------- segmented control (pelanggan terdaftar / baru) ---------- */
@@ -1915,7 +1568,7 @@
   padding: 8px 16px;
   border: 0;
   border-radius: var(--pill);
-  background: var(--bg-secondary);
+  background: transparent;
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
@@ -1925,7 +1578,7 @@
 .seg__item.is-active {
   background: var(--bg);
   color: var(--text);
-  box-shadow: 0 1px 3px var(--border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 /* ---------- modal pratinjau invoice ---------- */
@@ -1950,7 +1603,7 @@
   margin: 0;
   padding: 10px 14px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--text);
   font-size: 13px;
 }
@@ -1967,94 +1620,26 @@
   margin-inline: auto;
 }
 
-/* ---------- chat pelunasan (tagihan, riwayat, cetak) ---------- */
-
-.settlement-chat {
-  display: grid;
-  gap: 16px;
-}
-
-.settlement-chat__summary {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.settlement-chat__summary strong {
-  color: var(--text);
-}
-
-.settlement-chat__stage {
-  overflow: auto;
-  overscroll-behavior: contain;
-  max-height: 46vh;
-  padding: 20px;
-  border-radius: 12px;
-  background: var(--bg-secondary);
-}
-
-.settlement-chat__stage .invoice-sheet {
-  margin-inline: auto;
-}
-
-.settlement-chat__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.settlement-chat__message {
-  max-height: 220px;
-  overflow: auto;
-  white-space: pre-wrap;
-}
-
-.settlement-chat__history {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.settlement-chat__history li {
-  display: grid;
-  gap: 4px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-secondary);
-}
-
-.settlement-chat__meta {
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
-.settlement-chat__text {
-  font-size: 11.5px;
-  white-space: pre-wrap;
-}
-
-/* Bagian simpan template di chat WhatsApp lead. */
-.lead-chat__save {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-
 /* ==========================================================================
    Invoice — penyelarasan tampilan dengan desain invoice sumber:
    bagian form berbentuk kartu berjudul, tabel tegas, header beraksen.
    ========================================================================== */
 
 /* ---------- bar panduan + kartu bagian form ---------- */
+
+.inv-form__error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 0 16px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+}
 
 .inv-guide {
   display: flex;
@@ -2081,8 +1666,8 @@
 
 .inv-guide__btn {
   color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--bg));
-  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   flex: 0 0 auto;
 }
 
@@ -2119,6 +1704,10 @@
   min-inline-size: 0;
 }
 
+.inv-form__actions {
+  justify-content: space-between;
+}
+
 /* ---------- segmented control ala invoice: aktif beraksen ---------- */
 
 .seg {
@@ -2136,7 +1725,7 @@
   padding: 6px 12px;
   border: 0;
   border-radius: 10px;
-  background: var(--bg-secondary);
+  background: transparent;
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
@@ -2146,7 +1735,7 @@
 .seg__item.is-active {
   background: var(--bg);
   color: var(--accent);
-  box-shadow: 0 1px 2px var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 /* ---------- editor item: kontainer bergaris + tabel rapi ---------- */
@@ -2198,7 +1787,7 @@
   min-inline-size: 180px;
   padding-inline: 0;
   border: 0;
-  background: var(--bg);
+  background: transparent;
   font-size: 13px;
 }
 
@@ -2217,7 +1806,7 @@
 }
 
 .li-table thead tr {
-  background: color-mix(in srgb, var(--bg-secondary) 60%, var(--bg));
+  background: color-mix(in srgb, var(--bg-secondary) 60%, transparent);
 }
 
 .li-table th,
@@ -2238,13 +1827,11 @@
 }
 
 .li-table td {
-  border-block-end: 1px solid color-mix(in srgb, var(--border) 60%, var(--bg));
+  border-block-end: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .li-table tbody tr:hover {
-    background: color-mix(in srgb, var(--bg-secondary) 40%, var(--bg));
-  }
+.li-table tbody tr:hover {
+  background: color-mix(in srgb, var(--bg-secondary) 40%, transparent);
 }
 
 .li-col-no {
@@ -2311,7 +1898,7 @@
 .li-details li::before {
   content: "•";
   flex: 0 0 auto;
-  color: color-mix(in srgb, var(--accent) 60%, var(--bg));
+  color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .li-editor__foot {
@@ -2327,7 +1914,7 @@
   padding: 8px 14px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--bg-secondary) 60%, var(--bg));
+  background: color-mix(in srgb, var(--bg-secondary) 60%, transparent);
   font-size: 12px;
   color: var(--text-secondary);
 }
@@ -2341,7 +1928,7 @@
 .li-card__badge {
   padding: 2px 10px;
   border-radius: var(--pill);
-  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
   font-size: 11px;
   font-weight: 700;
@@ -2358,7 +1945,7 @@
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--bg-secondary) 60%, var(--bg));
+  background: color-mix(in srgb, var(--bg-secondary) 60%, transparent);
 }
 
 .inv-summary > div {
@@ -2420,8 +2007,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--bg));
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
   font-size: 13px;
 }

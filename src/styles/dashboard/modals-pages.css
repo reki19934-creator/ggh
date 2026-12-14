@@ -5,129 +5,19 @@
   max-block-size: min(90dvh, 720px);
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--surface-grad);
+  background: var(--bg);
   color: var(--text);
-  box-shadow: 0 24px 60px -24px #93979f;
-}
-
-.dash .modal,
-.dash .modal__body,
-.dash .modal__form,
-.dash .invoice-preview__stage {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.dash .modal::-webkit-scrollbar,
-.dash .modal__body::-webkit-scrollbar,
-.dash .modal__form::-webkit-scrollbar,
-.dash .invoice-preview__stage::-webkit-scrollbar {
-  display: none;
+  box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.45);
 }
 
 .dash .modal--wide {
   inline-size: min(680px, calc(100vw - 24px));
 }
 
-.dash .modal.route-modal {
-  inline-size: min(900px, calc(100vw - 24px));
-  max-block-size: min(92dvh, 840px);
-  overflow: auto;
-  padding: 0 20px 20px;
-}
-
-.route-modal__close {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  display: flex;
-  justify-content: flex-end;
-  padding-block: 12px 4px;
-  background: var(--surface-grad);
-}
-
-.dash .detail-page__head {
-  justify-content: center;
-  text-align: center;
-}
-
-.dash .detail-page__head > div:first-child {
-  inline-size: 100%;
-}
-
-.dash .detail-page__head .page-sub {
-  margin-inline: auto;
-}
-
-.dash .detail-page__tabs {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  overflow-x: auto;
-  margin-block-end: 16px;
-  border-block-end: 1px solid var(--border);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.dash .detail-page__tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.dash .detail-page__tabs [role='tab'] {
-  flex: 0 0 auto;
-  padding: 9px 12px;
-  border: 0;
-  border-block-end: 2px solid var(--border);
-  border-radius: 0;
-  background: var(--surface-grad);
-  color: var(--text-secondary);
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.dash .detail-page__tabs [role='tab'][aria-selected='true'] {
-  border-block-end-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.dash .detail-page__tabs [role='tab']:focus-visible,
-.dash .detail-page__body:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.dash .detail-page__body[role='tabpanel'] {
-  min-block-size: 160px;
-}
-
-.dash .modal.route-modal .detail-page__card {
-  margin-block-end: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--surface-grad);
-  box-shadow: none;
-}
-
-.dash .modal.route-modal .form-page__card {
-  margin-block-end: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--surface-grad);
-  box-shadow: none;
-}
-
-.dash .modal.route-modal .detail-page__footer {
-  background: var(--surface-grad);
-  justify-content: center;
-}
-
 .dash .modal::backdrop {
-  background: #878b95;
+  background: rgba(15, 23, 42, 0.5);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
 
 .dash .modal__form,
@@ -150,62 +40,62 @@
   margin-block-start: 16px;
 }
 
-/* Detail penuh halaman: kolom nilai dibuat lega agar isi panjang tampil utuh. */
+.dash .detail-modal {
+  inline-size: min(600px, calc(100vw - 24px));
+}
+
+.dash .detail-modal__head {
+  gap: 12px;
+  padding: 16px 20px 12px;
+  border-block-end: 1px solid var(--border);
+}
+
+.dash .detail-modal__head .modal__title {
+  margin-block-start: 0;
+  font-size: 17px;
+}
+
+.dash .detail-modal__body {
+  padding: 14px 20px;
+}
+
+.dash .detail-modal__actions {
+  padding: 12px 20px;
+  gap: 8px;
+  border-block-start: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
 .dash .detail-section + .detail-section {
-  margin-block-start: 22px;
-  padding-block-start: 20px;
+  margin-block-start: 12px;
+  padding-block-start: 12px;
   border-block-start: 1px solid var(--border);
 }
 
 .dash .detail-section h3 {
-  margin-block-end: 10px;
+  margin-block-end: 6px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.dash .detail-table th,
-.dash .detail-table td {
-  padding: 10px 14px;
+.dash .detail-grid {
+  gap: 8px 14px;
 }
 
-.dash .detail-table th {
-  inline-size: 24%;
+.dash .detail-item dt {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
-.dash .detail-table td {
+.dash .detail-item dd {
   color: var(--text);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* Mobile: label & nilai memakai skala token tabel agar seragam dengan
-   tabel mode kartu di halaman daftar. */
-@media (max-width: 700px) {
-  .dash .modal.route-modal {
-    padding-inline: 12px;
-  }
-
-  .dash .detail-page__tabs {
-    justify-content: flex-start;
-  }
-
-  .dash .detail-table th {
-    font-size: var(--table-card-label);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .dash .detail-table td {
-    font-size: var(--table-card-value);
-    line-height: 1.45;
-  }
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .dash .detail-chat {
@@ -219,7 +109,7 @@
 
 .dash .detail-empty {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .dash .icon-btn {
@@ -232,12 +122,10 @@
   color: var(--text-secondary);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .icon-btn:hover {
-    border-color: var(--action-blue-border-hover);
-    background: var(--action-blue-bg);
-    color: var(--accent-hover);
-  }
+.dash .icon-btn:hover {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: var(--accent-hover);
 }
 
 /* ---------- 11. Ringkasan, grafik, aktivitas ---------- */
@@ -251,26 +139,16 @@
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--surface-grad);
+  background: var(--bg);
   box-shadow: none;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash .quick-card:hover {
-    border-color: var(--action-blue-border-hover);
-    background: var(--action-blue-bg);
-    box-shadow: none;
-    transform: none;
-  }
-}
-
-/* Umpan balik tekan untuk kartu tautan cepat (terutama di sentuh). */
-.dash .quick-card:active {
-  transform: scale(0.98);
+.dash .quick-card:hover {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  box-shadow: none;
+  transform: none;
 }
 
 .dash .quick-card strong {
@@ -386,14 +264,14 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .dash .avatar {
   inline-size: 48px;
   block-size: 48px;
   border-radius: 12px;
-  background: var(--action-blue-bg);
+  background: #eff6ff;
   color: var(--accent-hover);
   font-size: 15px;
   font-weight: 700;
@@ -440,7 +318,7 @@
 .dash .tag-list code {
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--action-blue-bg);
+  background: #eff6ff;
   color: var(--accent-hover);
   font-size: 10.5px;
   font-weight: 600;
@@ -453,29 +331,12 @@
 }
 
 .dash .image-upload__remove {
-  background: #636875;
+  background: rgba(15, 23, 42, 0.65);
 }
 
 .dash .proof-picked,
 .dash .proof-full {
   border-radius: 6px;
-}
-
-/* Ringkasan total/DP/sisa pada form promo & pelunasan. */
-.dash .order-pay-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-secondary);
-  font-size: 11.5px;
-  color: var(--text-secondary);
-}
-
-.dash .order-pay-summary strong {
-  color: var(--text);
 }
 
 .dash .linktree-admin__list,
@@ -537,6 +398,14 @@
   line-height: 1.5;
 }
 
+.dash .service-package {
+  font-size: 12.5px;
+}
+
+.dash .service-packages {
+  gap: 6px 12px;
+}
+
 .dash .repeat__note {
   font-size: 11px;
 }
@@ -551,10 +420,6 @@
 }
 
 .dash .invoice-sheet {
-  box-shadow: 0 10px 30px -16px #c3c5ca;
-}
-
-.dash .catalog-admin__form {
-  margin-block-start: 12px;
+  box-shadow: 0 10px 30px -16px rgba(15, 23, 42, 0.25);
 }
 

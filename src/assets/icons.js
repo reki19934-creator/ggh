@@ -23,13 +23,6 @@ export const ICON_NAMES = Object.freeze([
   'calendar',
   'box',
   'message',
-  'grid',
-  'bag',
-  'tag',
-  'film',
-  'link',
-  'users',
-  'settings',
 ])
 
 export function iconHref(name) {

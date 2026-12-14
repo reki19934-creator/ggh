@@ -1,0 +1,422 @@
+{
+  "ribbon": {
+    "text": "Starting Black Friday, get an Apple Gift Card up to $300 when you buy an eligible product.",
+    "footnote": "*",
+    "link": "Learn more"
+  },
+  "hero": [
+    {
+      "id": "iphone-family",
+      "productId": "iphone",
+      "dark": false,
+      "headline": "iPhone",
+      "logo": null,
+      "subhead": "Meet the most powerful iPhone lineup ever.",
+      "footnote": "",
+      "ctas": [
+        {
+          "label": "Learn more",
+          "href": "/iphone/",
+          "kind": "primary"
+        },
+        {
+          "label": "Shop iPhone",
+          "href": "/us/shop/goto/buy_iphone",
+          "kind": "secondary"
+        }
+      ],
+      "image": "/assets/home/iphone-family/a/hero_iphone_family__be5jkzxszb1e_large.jpg",
+      "image2x": "/assets/home/iphone-family/a/hero_iphone_family__be5jkzxszb1e_large_2x.jpg",
+      "alt": "iPhone 18 Pro Max, burgundy color (dark red). iPhone Duo, star white color, unfolded landscape orientation, interior display features Home Screen"
+    },
+    {
+      "id": "macbook-neo",
+      "productId": "macbook-neo",
+      "dark": false,
+      "headline": "MacBook Neo",
+      "logo": null,
+      "subhead": "Amazing Mac. Surprising price.",
+      "footnote": "",
+      "ctas": [
+        {
+          "label": "Learn more",
+          "href": "/macbook-neo/",
+          "kind": "primary"
+        },
+        {
+          "label": "Buy",
+          "href": "/us/shop/goto/buy_mac/macbook_neo",
+          "kind": "secondary"
+        }
+      ],
+      "image": "/assets/home/macbook-neo/a/hero_macbook_neo__brhaeuyu3fzm_large.jpg",
+      "image2x": "/assets/home/macbook-neo/a/hero_macbook_neo__brhaeuyu3fzm_large_2x.jpg",
+      "alt": "MacBook Neo in bright citrus color, balanced on fingertips of open hand, screen displaying colorful abstract pattern"
+    },
+    {
+      "id": "apple-watch-series-12",
+      "productId": "apple-watch-series-12",
+      "dark": true,
+      "headline": "Apple Watch Series 12",
+      "logo": "/assets/home/logos/apple-watch-series-12/a/hero_logo_apple_watch_series_12__eze8r897c5me_large.png",
+      "subhead": "The most accurate heart rate sensing in a wearable.",
+      "footnote": "1",
+      "ctas": [
+        {
+          "label": "Learn more",
+          "href": "/apple-watch-series-12/",
+          "kind": "primary"
+        },
+        {
+          "label": "Buy",
+          "href": "/us/shop/goto/buy_watch/apple_watch_series_12",
+          "kind": "secondary"
+        }
+      ],
+      "image": "/assets/home/apple-watch-series-12/a/hero_apple_watch_series_12__n9rln7bzvwya_large.jpg",
+      "image2x": "/assets/home/apple-watch-series-12/a/hero_apple_watch_series_12__n9rln7bzvwya_large_2x.jpg",
+      "alt": "Two Apple Watch Series 12 devices, aluminum case, dark bronze color, olive Sport Band, one showing front of watch with Heart Rate app, one showing back of watch with Health Sensing System with glowing green LED lights"
+    }
+  ],
+  "promo": [
+    {
+      "id": "holiday-2026",
+      "productId": "holiday-2026",
+      "dark": true,
+      "headline": "Gifts they’ll love.",
+      "logo": null,
+      "subhead": "Find their perfect match this holiday.",
+      "footnote": "",
+      "ctas": [
+        {
+          "label": "Shop gifts",
+          "href": "/us/shop/goto/store",
+          "kind": "primary"
+        }
+      ],
+      "image": "/assets/home/holiday-2026/a/promo_holiday_2026_pink__cr9g3kr3ygq6_large.jpg",
+      "image2x": "/assets/home/holiday-2026/a/promo_holiday_2026_pink__cr9g3kr3ygq6_large_2x.jpg",
+      "alt": "Montage of Apple products, centered Apple logo gift wrapped in a white bow, in red, burgundy, and magenta colors"
+    },
+    {
+      "id": "ipad",
+      "productId": "ipad",
+      "dark": false,
+      "headline": "iPad",
+      "logo": null,
+      "subhead": "Now with the speed of the A16 chip and double the starting storage.",
+      "footnote": "",
+      "ctas": [
+        {
+          "label": "Learn more",
+          "href": "/ipad-11/",
+          "kind": "primary"
+        },
+        {
+          "label": "Buy",
+          "href": "/us/shop/goto/buy_ipad/ipad",
+          "kind": "secondary"
+        }
+      ],
+      "image": "/assets/home/ipad/a/promo_ipad__d9p5bux2okuq_large.jpg",
+      "image2x": "/assets/home/ipad/a/promo_ipad__d9p5bux2okuq_large_2x.jpg",
+      "alt": "iPad with Apple Pencil and Magic Keyboard, displaying a colorful app interface, shown alongside color options in blue, pink, yellow, and silver"
+    },
+    {
+      "id": "airpods-pro-3",
+      "productId": "airpods-pro-3",
+      "dark": false,
+      "headline": "AirPods Pro 3",
+      "logo": null,
+      "subhead": "The world’s best in-ear Active Noise Cancellation.",
+      "footnote": "",
+      "ctas": [
+        {
+          "label": "Learn more",
+          "href": "/airpods-pro/",
+          "kind": "primary"
+        },
+        {
+          "label": "Buy",
+          "href": "/us/shop/goto/buy_airpods/airpods_pro_3",
+          "kind": "secondary"
+        }
+      ],
+      "image": "/assets/home/airpods-pro-3/a/promo_airpods_pro_3__e4755qofhnyq_large.jpg",
+      "image2x": "/assets/home/airpods-pro-3/a/promo_airpods_pro_3__e4755qofhnyq_large_2x.jpg",
+      "alt": "AirPods Pro 3, wireless headphones, white color, silicone tips"
+    },
+    {
+      "id": "apple-homeview",
+      "productId": "apple-homeview",
+      "dark": false,
+      "headline": "Apple HomeView",
+      "logo": "/assets/home/logos/apple-homeview/a/promo_logo_apple_homeview__fgteydil04uy_large.png",
+      "subhead": "Designed for life at home.",
+      "footnote": "",
+      "ctas": [
+        {
+          "label": "Learn more",
+          "href": "/apple-homeview/",
+          "kind": "primary"
+        },
+        {
+          "label": "Buy",
+          "href": "/us/shop/goto/buy_home/apple_homeview",
+          "kind": "secondary"
+        }
+      ],
+      "image": "/assets/home/apple-homeview/a/promo_apple_homeview_animated__2tawhzlcoaau_large.jpg",
+      "image2x": "/assets/home/apple-homeview/a/promo_apple_homeview_animated__2tawhzlcoaau_large_2x.jpg",
+      "alt": "Multiple Apple HomeView devices, shown in an assortment of colors, highlighting a variety of colorful screens"
+    },
+    {
+      "id": "apple-upgrade",
+      "productId": "apple-upgrade",
+      "dark": false,
+      "headline": "Apple Upgrade",
+      "logo": "/assets/home/logos/apple-upgrade/a/promo_logo_apple_upgrade__lwuohffdzjem_large.png",
+      "subhead": "Love it. Lease it. Upgrade it.",
+      "footnote": "2",
+      "ctas": [
+        {
+          "label": "Learn more",
+          "href": "/us/shop/goto/apple_upgrade",
+          "kind": "primary"
+        }
+      ],
+      "image": "/assets/home/apple-upgrade/a/promo_apple_upgrade_startframe__e9bf3nb054ae_large.jpg",
+      "image2x": "/assets/home/apple-upgrade/a/promo_apple_upgrade_startframe__e9bf3nb054ae_large_2x.jpg",
+      "alt": ""
+    },
+    {
+      "id": "apple-card",
+      "productId": "apple-card",
+      "dark": false,
+      "headline": "Apple Card",
+      "logo": "/assets/home/logos/apple-card/a/promo_logo_apple_card__28vxrcexz0ia_large.png",
+      "subhead": "Get up to 3% Daily Cash back with every purchase.",
+      "footnote": "",
+      "ctas": [
+        {
+          "label": "Learn more",
+          "href": "/apple-card/",
+          "kind": "primary"
+        },
+        {
+          "label": "Apply now",
+          "href": "https://card.apple.com/apply/application?referrer=cid%3Dapy-200-10000036&start=false",
+          "kind": "secondary"
+        }
+      ],
+      "image": "/assets/home/apple-card/a/promo_apple_card__d8xz4kd4evwy_large.jpg",
+      "image2x": "/assets/home/apple-card/a/promo_apple_card__d8xz4kd4evwy_large_2x.jpg",
+      "alt": "Apple Card, front, Apple logo in top left, cardholder name in middle left Marisa Robertson, card chip in middle right."
+    }
+  ],
+  "entertainment": {
+    "headline": "Endless entertainment.",
+    "tv": [
+      {
+        "title": "Way of the Warrior Kid",
+        "service": "",
+        "genre": "Drama",
+        "longnote": "It takes a hero to train one.",
+        "button": "Stream now",
+        "href": "https://tv.apple.com/us/movie/way-of-the-warrior-kid/umc.cmc.21vzhs44oeejdkoxenkcdmre0?l=en-US?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/0fe6e0de-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/3dcaf657-220x54.png"
+      },
+      {
+        "title": "Stick",
+        "service": "",
+        "genre": "Comedy",
+        "longnote": "Take another swing.",
+        "button": "Stream now",
+        "href": "https://tv.apple.com/us/show/stick/umc.cmc.52w04zy67tiv11p8xvbc57wmc?l=en-US?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/7ccdbbe9-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/5a3aa112-220x54.png"
+      },
+      {
+        "title": "Formula 1",
+        "service": "",
+        "genre": "",
+        "longnote": "Every Grand Prix™, live and on demand—all in one place, all year long.",
+        "button": "F1 on Apple TV",
+        "href": "https://tv.apple.com/us/room/formula-1/uts.room.formula-1?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/a48e34e9-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/34ec8414-220x54.png"
+      },
+      {
+        "title": "Nocturne",
+        "service": "",
+        "genre": "Crime",
+        "longnote": "The only way to save a villain’s missing victim is to get close enough to risk becoming one.",
+        "button": "Stream now",
+        "href": "https://tv.apple.com/us/show/nocturne/umc.cmc.4cfsq1juke72zutv5xp0pw3rj?l=en-US?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/3aff7570-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/ffd931bd-220x54.png"
+      },
+      {
+        "title": "MLS",
+        "service": "",
+        "genre": "",
+        "longnote": "Watch every club, every match, live—all season long.",
+        "button": "MLS on Apple TV",
+        "href": "https://tv.apple.com/us/channel/mls/tvs.sbd.7000?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/1bbf96d4-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/60c47707-220x54.png"
+      },
+      {
+        "title": "12 12 12",
+        "service": "",
+        "genre": "Crime",
+        "longnote": "12 months to plan. 12 hours to execute. 12 days to escape.",
+        "button": "Stream now",
+        "href": "https://tv.apple.com/us/show/12-12-12/umc.cmc.2xeasogpeiwbaegczytrdg1uh?l=en-US?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/7650e446-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/4d3a0281-220x54.png"
+      },
+      {
+        "title": "Ted Lasso",
+        "service": "",
+        "genre": "Comedy",
+        "longnote": "The hit comedy is back and Tedder than ever.",
+        "button": "Stream now",
+        "href": "https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3c643xqonfzy?l=en-US?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/24ee6b2e-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/8f9c974a-220x54.png"
+      },
+      {
+        "title": "Slow Horses",
+        "service": "",
+        "genre": "Thriller",
+        "longnote": "MI5’s most unruly spies are back and under attack.",
+        "button": "Stream now",
+        "href": "https://tv.apple.com/us/show/slow-horses/umc.cmc.2szz3fdt71tl1ulnbp8utgq5o?l=en-US?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/fd9926d4-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/bf8103e9-220x54.png"
+      },
+      {
+        "title": "Silo",
+        "service": "",
+        "genre": "Sci-Fi",
+        "longnote": "The truth lies in the past.",
+        "button": "Stream now",
+        "href": "https://tv.apple.com/us/show/silo/umc.cmc.3yksgc857px0k0rqe5zd4jice?l=en-US?itscg=10000&itsct=atv-apl_hp-stream_now--220622",
+        "color": null,
+        "bg": "/assets/home/cj/tv-gallery/2e0c8a8f-1250x668sr.jpg",
+        "logo": "/assets/home/cj/tv-gallery/9d254cd7-220x54.png"
+      }
+    ],
+    "fam": [
+      {
+        "title": "Best Songs of 2026",
+        "service": "music",
+        "genre": "",
+        "longnote": "Best Songs of 2026",
+        "button": "Listen now",
+        "href": "https://music.apple.com/us/playlist/best-songs-of-2026/pl.d398088b5b114e038297c05d152ba1e4?itscg=10000&itsct=am-apl_hp-listen_now--240326",
+        "color": "#a5b8c3",
+        "bg": "/assets/home/cj/fam-gallery/538c7c5b-226x226SC.DN02.jpg",
+        "logo": null
+      },
+      {
+        "title": "Hello Kitty Island Adventure",
+        "service": "arcade",
+        "genre": "",
+        "longnote": "Hello Kitty Island Adventure",
+        "button": "Play now",
+        "href": "https://apps.apple.com/us/app/hello-kitty-island-adventure/id1553505132?itscg=10000&itsct=aa-apl_hp-play_now--240326",
+        "color": "#f4f8fb",
+        "bg": "/assets/home/cj/fam-gallery/77e9dcc1-470x264.jpg",
+        "logo": null
+      },
+      {
+        "title": "Cycling with Kym",
+        "service": "fitness",
+        "genre": "",
+        "longnote": "Cycling with Kym",
+        "button": "Watch now",
+        "href": "https://fitness.apple.com/us/workout/cycling-with-kym/6825113854?itscg=10000&itsct=afp-apl_hp-watch_now--240326",
+        "color": "#0c0d02",
+        "bg": "/assets/home/cj/fam-gallery/07468cfa-470x264.jpg",
+        "logo": null
+      },
+      {
+        "title": "New Music Daily",
+        "service": "music",
+        "genre": "",
+        "longnote": "New Music Daily",
+        "button": "Listen now",
+        "href": "https://music.apple.com/us/playlist/new-music-daily/pl.2b0e6e332fdf4b7a91164da3162127b5?itscg=10000&itsct=am-apl_hp-listen_now--240326",
+        "color": "#7424b5",
+        "bg": "/assets/home/cj/fam-gallery/b34853fb-226x226SC.DN02.jpg",
+        "logo": null
+      },
+      {
+        "title": "PowerWash Simulator",
+        "service": "arcade",
+        "genre": "",
+        "longnote": "PowerWash Simulator",
+        "button": "Play now",
+        "href": "https://apps.apple.com/us/app/powerwash-simulator/id6477445344?itscg=10000&itsct=aa-apl_hp-play_now--240326",
+        "color": "#9fc6f4",
+        "bg": "/assets/home/cj/fam-gallery/5d9f70ce-470x264.jpg",
+        "logo": null
+      },
+      {
+        "title": "30-Day Core Challenge",
+        "service": "fitness",
+        "genre": "",
+        "longnote": "30-Day Core Challenge",
+        "button": "Watch now",
+        "href": "https://fitness.apple.com/us/studio-collection/30-day-core-challenge/1596515943?itscg=10000&itsct=afp-apl_hp-watch_now--240326",
+        "color": "#7b81ef",
+        "bg": "/assets/home/cj/fam-gallery/c464e100-470x264.jpg",
+        "logo": null
+      },
+      {
+        "title": "A-List Pop",
+        "service": "music",
+        "genre": "",
+        "longnote": "A-List Pop",
+        "button": "Listen now",
+        "href": "https://music.apple.com/us/playlist/a-list-pop/pl.5ee8333dbe944d9f9151e97d92d1ead9?itscg=10000&itsct=am-apl_hp-listen_now--240326",
+        "color": "#1246c4",
+        "bg": "/assets/home/cj/fam-gallery/c6565c93-226x226SC.DN02.jpg",
+        "logo": null
+      },
+      {
+        "title": "Madden NFL 27 Arcade Edition",
+        "service": "arcade",
+        "genre": "",
+        "longnote": "Madden NFL 27 Arcade Edition",
+        "button": "Play now",
+        "href": "https://apps.apple.com/us/app/madden-nfl-27-arcade-edition/id6755553408?itscg=10000&itsct=aa-apl_hp-play_now--240326",
+        "color": "#1f0f0f",
+        "bg": "/assets/home/cj/fam-gallery/f1c6f58c-470x264.jpg",
+        "logo": null
+      },
+      {
+        "title": "YOASOBI",
+        "service": "fitness",
+        "genre": "",
+        "longnote": "YOASOBI",
+        "button": "Watch now",
+        "href": "https://fitness.apple.com/us/studio-collection/yoasobi/1860733942?itscg=10000&itsct=afp-apl_hp-watch_now--240326",
+        "color": "#272e45",
+        "bg": "/assets/home/cj/fam-gallery/b332c4a7-470x264.jpg",
+        "logo": null
+      }
+    ]
+  }
+}

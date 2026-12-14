@@ -1,7 +1,7 @@
 /* @part public-pages.css — editorial .pf-* public pages and their motion rules (original lines 4582-5076). */
 
 /* ==========================================================================
-   MASA POTO — halaman publik rapi, tetap minimalis
+   WAKTU FOTO — halaman publik rapi, tetap minimalis
    Proyek / Paket / Layanan memakai bahasa visual beranda (tipografi, ruang,
    kartu) tanpa mengubah isi detail. Halaman detail tetap lengkap.
    ========================================================================== */
@@ -17,7 +17,8 @@
 .pf-page .panel__title,
 .pf-page .tile__title,
 .pf-page .cat-card__body h2,
-.pf-page .cat-card__body h3 {
+.pf-page .cat-card__body h3,
+.pf-page .pkg-card__title {
   font-family: var(--wf-display);
   font-feature-settings: var(--wf-features);
   font-weight: 500;
@@ -39,7 +40,8 @@
   margin-bottom: 32px;
 }
 
-.pf-page .pd-eyebrow {
+.pf-page .pd-eyebrow,
+.pf-page .pkg-card__eyebrow {
   color: var(--wf-mute);
   font-size: 11px;
   font-weight: 500;
@@ -47,8 +49,10 @@
 }
 
 .pf-page .page-sub,
+.pf-page .info-hero__lead,
 .pf-page .cat-card__body p,
-.pf-page .home-card__desc {
+.pf-page .home-card__desc,
+.pf-page .pkg-card__desc {
   color: var(--wf-mute);
 }
 
@@ -60,10 +64,8 @@
   font-weight: 500;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pf-page .btn:not(.btn--danger):hover {
-    background: #2c2e30;
-  }
+.pf-page .btn:not(.btn--danger):hover {
+  background: #2c2e30;
 }
 
 .pf-page .btn.btn--ghost {
@@ -72,10 +74,8 @@
   color: var(--wf-ink);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pf-page .btn.btn--ghost:hover {
-    background: var(--wf-bone);
-  }
+.pf-page .btn.btn--ghost:hover {
+  background: var(--wf-bone);
 }
 
 .pf-page .link-inline {
@@ -111,10 +111,8 @@
   font-size: 13px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pf-page .chip:hover {
-    border-color: var(--wf-ink);
-  }
+.pf-page .chip:hover {
+  border-color: var(--wf-ink);
 }
 
 .pf-page .chip.is-active {
@@ -129,11 +127,15 @@
   outline-offset: 3px;
 }
 
-/* ---------- kartu: satu pola untuk proyek, layanan, dan paket ---------- */.pf-page .cat-grid {
+/* ---------- kartu: satu pola untuk proyek, layanan, dan paket ---------- */
+
+.pf-page .cat-grid,
+.pf-page .pkg-grid {
   gap: 18px;
 }
 
-.pf-page .cat-card {
+.pf-page .cat-card,
+.pf-page .pkg-card {
   container-type: inline-size;
   background: var(--wf-white);
   border-color: var(--wf-line);
@@ -154,41 +156,45 @@
 }
 
 .pf-page .cat-card img,
+.pf-page .pkg-card__media,
 .pf-page .tile__media,
 .pf-page .gallery__item img,
+.pf-page .info-hero__img,
 .pf-page .pd-hero__img {
   scale: 1;
 }
 
-.pf-page .cat-card img {
+.pf-page .cat-card img,
+.pf-page .pkg-card__media {
   background: var(--wf-bone);
   aspect-ratio: 16 / 10;
   object-fit: cover;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pf-page .cat-card:hover img,
-  .pf-page .tile:hover .tile__media,
-  .pf-page .gallery__item:hover img {
-    scale: 1.045;
-  }
+.pf-page .pkg-card__media {
+  aspect-ratio: 16 / 9;
 }
 
-.pf-page .cat-card:focus-within img {
+.pf-page .cat-card:hover img,
+.pf-page .cat-card:focus-within img,
+.pf-page .pkg-card:hover .pkg-card__media,
+.pf-page .pkg-card:focus-within .pkg-card__media,
+.pf-page .tile:hover .tile__media,
+.pf-page .gallery__item:hover img {
   scale: 1.045;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pf-page .cat-card:hover,
-  .pf-page .tile:hover {
-    border-color: rgb(17 18 19 / 28%);
-    box-shadow: 0 20px 48px -32px rgb(17 18 19 / 60%);
-    transform: none;
-    translate: 0 -4px;
-  }
+.pf-page .cat-card:hover,
+.pf-page .pkg-card:hover,
+.pf-page .tile:hover {
+  border-color: rgb(17 18 19 / 28%);
+  box-shadow: 0 20px 48px -32px rgb(17 18 19 / 60%);
+  transform: none;
+  translate: 0 -4px;
 }
 
 .pf-page .cat-card:focus-within,
+.pf-page .pkg-card:focus-within,
 .pf-page .tile:focus-within {
   border-color: var(--wf-ink);
   outline: 2px solid var(--wf-ink);
@@ -206,6 +212,24 @@
     block-size: auto;
     align-self: center;
   }
+
+  .pf-page .pkg-card {
+    grid-template-columns: 42% 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .pf-page .pkg-card__media {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .pf-page .pkg-card__header,
+  .pf-page .pkg-card__content,
+  .pf-page .pkg-card__footer {
+    grid-column: 2;
+  }
 }
 
 /* ---------- proyek ---------- */
@@ -218,56 +242,44 @@
 
 .pf-page--proyek .section--hero {
   gap: 14px;
-  margin-top: 20px;
+}
+
+.pf-page--proyek .section--hero .tile {
+  min-height: clamp(360px, 42vw, 520px);
+  border-color: var(--wf-line);
+  border-radius: 22px;
+  background: var(--wf-white);
+  isolation: isolate;
+}
+
+.pf-page--proyek .section--hero .tile__copy {
+  width: min(88%, 760px);
+  align-self: center;
+  margin-inline: auto;
+}
+
+.pf-page--proyek .section--hero .tile__media {
+  object-position: center;
 }
 
 .pf-page--proyek .tile__eyebrow {
-  color: var(--wf-lime);
+  color: var(--wf-violet);
 }
 
-/* Kartu acara lainnya: 3 kolom × 2 baris, elemen diperkecil agar ringkas. */
-.pf-page--proyek .project-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+.pf-page--proyek .tile__tagline {
+  color: var(--wf-mute);
 }
 
 .pf-page--proyek .project-grid .cat-card {
   min-height: 0;
 }
 
-.pf-page--proyek .project-grid .cat-card a {
-  display: flex;
-  flex-direction: column;
-}
-
 .pf-page--proyek .project-grid .cat-card img {
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 4 / 3;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: center;
-}
-
-.pf-page--proyek .project-grid .cat-card__body {
-  gap: 3px;
-  padding: 12px;
-}
-
-.pf-page--proyek .project-grid .cat-card__body h3 {
-  font-size: 15px;
-  line-height: 1.2;
-}
-
-.pf-page--proyek .project-grid .cat-card__body .home-card__desc,
-.pf-page--proyek .project-grid .cat-card__body > .link-inline {
-  font-size: 12px;
-}
-
-@media (max-width: 900px) {
-  .pf-page--proyek .project-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
 }
 
 .pf-page--paket .repeat {
@@ -409,8 +421,34 @@
 
 /* ---------- paket ---------- */
 
+.pf-page--paket .pkg-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .pf-page--paket .filter-nav {
   margin-bottom: 24px;
+}
+
+.pf-page--paket .pkg-card__eyebrow {
+  color: var(--wf-violet);
+}
+
+.pf-page--paket .pkg-card__duration {
+  color: var(--wf-ink);
+  font-size: 13px;
+}
+
+.pf-page--paket .pkg-features li::before {
+  background: var(--wf-violet);
+}
+
+.pf-page--paket .pkg-card__price {
+  font-family: var(--wf-display);
+  font-feature-settings: var(--wf-features);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .pf-page--paket .pkg-notes {
@@ -423,6 +461,24 @@
 
 /* ---------- layanan & detail ---------- */
 
+.pf-page--layanan .cat-card__body .pd-eyebrow {
+  color: var(--wf-violet);
+}
+
+.pf-page--layanan-detail .info-hero {
+  gap: clamp(24px, 4vw, 64px);
+  margin: 4vh 0 6vh;
+}
+
+.pf-page--layanan-detail .info-hero__copy {
+  align-self: start;
+}
+
+.pf-page--layanan-detail .info-hero__img {
+  aspect-ratio: 4 / 5;
+  border-radius: 24px;
+}
+
 .pf-page .info-points li {
   padding-top: 12px;
   border-top: 1px solid var(--wf-line);
@@ -430,6 +486,35 @@
 
 .pf-page .info-points li::before {
   display: none;
+}
+
+.pf-page .info-related ul {
+  gap: 14px;
+}
+
+.pf-page .info-related a {
+  background: var(--wf-white);
+  border-color: var(--wf-line);
+  border-radius: 16px;
+  color: var(--wf-ink);
+  transform: none;
+  translate: 0 0;
+}
+
+.pf-page .info-related a:hover {
+  border-color: var(--wf-ink);
+  box-shadow: 0 14px 36px -28px rgb(17 18 19 / 60%);
+  text-decoration: none;
+  translate: 0 -3px;
+}
+
+.pf-page .info-related img {
+  border-radius: 12px;
+}
+
+.pf-page .info-related__price {
+  color: var(--wf-mute);
+  font-variant-numeric: tabular-nums;
 }
 
 .pf-page--detail .pd-hero {
@@ -472,6 +557,14 @@
 }
 
 @media (max-width: 900px) {
+  .pf-page--paket .pkg-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pf-page--layanan-detail .info-hero__img {
+    aspect-ratio: 4 / 3;
+  }
+
   .pf-page .page-head {
     align-items: flex-start;
   }
@@ -483,8 +576,21 @@
   }
 
   .pf-page .cat-grid,
+  .pf-page .pkg-grid,
   .pf-page--proyek .section--hero {
     gap: 12px;
+  }
+
+  .pf-page--proyek .section--hero .tile {
+    min-height: 420px;
+  }
+
+  .pf-page--proyek .section--hero .tile__copy {
+    width: calc(100% - 28px);
+  }
+
+  .pf-page--proyek .section--hero .tile__media {
+    height: 64%;
   }
 }
 
@@ -657,13 +763,15 @@
 /* ---------- gerakan publik: reveal ringan & hover sprite ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Hindari dobel animasi dari aturan lama; reveal sekarang dipandu kelas .pf-reveal. */  .pf-page.page,
+  /* Hindari dobel animasi dari aturan lama; reveal sekarang dipandu kelas .pf-reveal. */
+  .pf-page.page,
   .pf-page .page,
   .pf-page .section,
   .pf-page .pd-hero,
   .pf-page .tile,
   .pf-page .panel,
-  .pf-page .gallery__item {
+  .pf-page .gallery__item,
+  .pf-page .info-related a {
     animation: none;
   }
 
@@ -682,15 +790,18 @@
   }
 
   .pf-page .cat-card,
-  .pf-page .tile {
+  .pf-page .pkg-card,
+  .pf-page .tile,
+  .pf-page .info-related a {
     transition:
       opacity 0.7s var(--wf-ease),
       translate 0.45s var(--wf-ease),
-      box-shadow 0.45s var(--wf-ease),
-      border-color 0.25s var(--wf-ease);
+      box-shadow 0.45s ease,
+      border-color 0.25s ease;
   }
 
   .pf-page .cat-card img,
+  .pf-page .pkg-card__media,
   .pf-page .tile__media,
   .pf-page .gallery__item img {
     transition: scale 0.8s var(--wf-ease);
@@ -698,10 +809,10 @@
 
   .pf-page .chip {
     transition:
-      background-color 0.3s var(--wf-ease),
-      color 0.3s var(--wf-ease),
-      border-color 0.3s var(--wf-ease),
-      scale 0.2s var(--wf-ease);
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease,
+      scale 0.2s ease;
   }
 
   .pf-page .chip:active,
@@ -786,17 +897,15 @@
   background: #fff8f5;
   color: var(--wf-ink);
   text-decoration: none;
-  transition: border-color var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+  transition: border-color 0.2s ease, translate 0.2s ease, background-color 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .linktree-link:hover {
-    border-color: #741c27;
-    background: #f8ece7;
-    color: var(--wf-ink);
-    text-decoration: none;
-    translate: 0 -2px;
-  }
+.linktree-link:hover {
+  border-color: #741c27;
+  background: #f8ece7;
+  color: var(--wf-ink);
+  text-decoration: none;
+  translate: 0 -2px;
 }
 
 .linktree-link:focus-visible {
@@ -863,14 +972,12 @@
   color: var(--wf-ink);
   font-size: 13px;
   font-weight: 600;
-  transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .linktree-page__footer .linktree-page__instagram:hover {
-    border-color: #741c27;
-    background: #f8ece7;
-  }
+.linktree-page__footer .linktree-page__instagram:hover {
+  border-color: #741c27;
+  background: #f8ece7;
 }
 
 .linktree-page__instagram span {
@@ -993,16 +1100,14 @@
   background: var(--wf-white);
   color: var(--wf-ink);
   text-decoration: none;
-  transition: border-color var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out);
+  transition: border-color 0.2s ease, translate 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .wedding-event-page__link:hover {
-    border-color: var(--wf-ink);
-    color: var(--wf-ink);
-    text-decoration: none;
-    translate: 0 -2px;
-  }
+.wedding-event-page__link:hover {
+  border-color: var(--wf-ink);
+  color: var(--wf-ink);
+  text-decoration: none;
+  translate: 0 -2px;
 }
 
 .wedding-event-page__link-image {
@@ -1074,11 +1179,9 @@
   text-decoration: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .wedding-event-page__contacts a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+.wedding-event-page__contacts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .wedding-event-page__footer a,
@@ -1133,328 +1236,6 @@
 
   .wedding-event-page__intro h1 {
     font-size: 26px;
-  }
-}
-
-/* Halaman paket: satu pilihan, aksi tombol, dan SOP. */
-.pf-page--paket .wf-package.is-selected {
-  border-color: var(--wf-ink, #17181a);
-  box-shadow: 0 0 0 2px rgb(0 0 0 / 8%);
-}
-
-.pf-page--paket .pick-list--buttons {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-.pf-page--paket .pick-btn {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  gap: 2px 10px;
-  width: 100%;
-  padding: 8px;
-  text-align: left;
-  border: 1px solid var(--wf-line);
-  border-radius: 12px;
-  background: var(--wf-white);
-  cursor: pointer;
-}
-
-.pf-page--paket .pick-btn img {
-  grid-row: 1 / 3;
-  inline-size: 52px;
-  block-size: 44px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.pf-page--paket .pick-btn__name {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pf-page--paket .pick-btn__price {
-  font-size: 12px;
-  color: var(--wf-mute);
-}
-
-.pf-page--paket .pick-btn.is-active {
-  border-color: var(--wf-ink, #17181a);
-  box-shadow: inset 0 0 0 1px var(--wf-ink, #17181a);
-}
-
-.pkg-sop {
-  margin: 24px 0;
-}
-
-.pkg-sop__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.pkg-sop__step {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-
-.pkg-sop__num {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: var(--wf-mute);
-}
-
-.pkg-sop__step h3 {
-  margin: 0 0 4px;
-  font-size: 15px;
-}
-
-.pkg-sop__step p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--wf-mute);
-}
-
-.pkg-notes__text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--wf-mute);
-}
-
-/* Katalog read-only: grup per kategori dan kartu lengkap dengan SOP. */
-.pf-page--katalog .catalog-group,
-.pf-page--paket .catalog-group {
-  margin-block: 28px;
-}
-
-.pf-page--katalog .catalog-group__head,
-.pf-page--paket .catalog-group__head {
-  border-block-end: 1px solid var(--wf-line);
-  padding-block-end: 8px;
-  margin-block-end: 14px;
-}
-
-.pf-page--katalog .catalog-group__title,
-.pf-page--paket .catalog-group__title {
-  margin: 0;
-  font-size: clamp(22px, 3vw, 32px);
-  letter-spacing: 0.02em;
-}
-
-.wf-package__name {
-  margin: 0;
-  font-size: 12px;
-  color: var(--wf-mute);
-}
-
-.catalog-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--wf-line);
-  border-radius: 18px;
-  background: var(--wf-white);
-}
-
-/* Galeri kartu: beberapa foto dapat digeser horizontal di dalam kartu. */
-.catalog-card__img {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  background: var(--wf-bg, #f3f3f0);
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--wf-ink) 25%, transparent) transparent;
-}
-
-.catalog-card__img img {
-  flex: 0 0 100%;
-  display: block;
-  inline-size: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  scroll-snap-align: start;
-}
-
-.catalog-card__img::-webkit-scrollbar {
-  block-size: 6px;
-}
-
-.catalog-card__img::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--wf-ink) 22%, transparent);
-}
-
-/* Area gambar + tombol "Lihat" untuk membuka penampil galeri. */
-.catalog-card__media {
-  position: relative;
-}
-
-.catalog-card__view {
-  position: absolute;
-  inset-block-start: 10px;
-  inset-inline-end: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .catalog-card__view:hover {
-    background: var(--bg);
-  }
-}
-
-.catalog-card__count {
-  position: absolute;
-  inset-block-end: 10px;
-  inset-inline-start: 10px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--wf-ink) 62%, transparent);
-  color: #fff;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  pointer-events: none;
-}
-
-.catalog-card__body {
-  padding: 18px;
-  display: grid;
-  gap: 8px;
-}
-
-.catalog-card__cat {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--wf-mute);
-}
-
-.catalog-card__title {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.2;
-}
-
-.catalog-card__name,
-.catalog-card__duration,
-.catalog-card__desc {
-  margin: 0;
-  font-size: 13px;
-}
-
-.catalog-card__name,
-.catalog-card__duration {
-  color: var(--wf-mute);
-}
-
-.catalog-card__duration {
-  font-weight: 600;
-}
-
-.catalog-card__subtitle {
-  margin: 8px 0 0;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.catalog-card__features,
-.catalog-card__sop {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 5px;
-  font-size: 13px;
-}
-
-.catalog-card__features li,
-.catalog-card__sop li {
-  position: relative;
-  padding-inline-start: 14px;
-}
-
-.catalog-card__features li::before,
-.catalog-card__sop li::before {
-  content: '—';
-  position: absolute;
-  inset-inline-start: 0;
-  color: var(--wf-mute);
-}
-
-.catalog-card__sop {
-  font-size: 12px;
-  color: var(--wf-mute);
-}
-
-.catalog-card__price {
-  margin: 10px 0 0;
-  padding-block-start: 10px;
-  border-block-start: 1px solid var(--wf-line);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-/* ==========================================================================
-   Hero Sections for Public Pages
-   ========================================================================== */
-
-.lead-form-page__hero,
-.pkg-page__hero,
-.catalog-page__hero {
-  margin: 24px 0 32px;
-  border-radius: 22px;
-  overflow: hidden;
-}
-
-.lead-form-page__hero .hero-slider,
-.pkg-page__hero .hero-slider,
-.catalog-page__hero .hero-slider {
-  border-radius: 22px;
-}
-
-@media (max-width: 640px) {
-  .lead-form-page.page--narrow {
-    inline-size: 100%;
-    max-inline-size: none;
-    padding-inline: 0;
-  }
-
-  .lead-form-page .lead-form {
-    inline-size: 100%;
-    margin-inline: 0;
-  }
-
-  .lead-form-page__hero,
-  .pkg-page__hero,
-  .catalog-page__hero {
-    margin: 16px 0 24px;
-  }
-
-  .lead-form-page__hero .hero-slider,
-  .pkg-page__hero .hero-slider,
-  .catalog-page__hero .hero-slider {
-    border-radius: 18px;
   }
 }
 

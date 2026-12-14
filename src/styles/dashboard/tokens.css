@@ -14,7 +14,7 @@
 
 .app--dashboard {
   --bg: #ffffff;
-  --bg-secondary: #ffffff;
+  --bg-secondary: #f8fafc;
   --text: #0f172a;
   --text-secondary: #64748b;
   --accent: #2563eb;
@@ -25,50 +25,23 @@
   --radius-card: 12px;
   --control-h: 38px;
   --maxw: 1600px;
-  --page-grad: #ffffff;
-  --surface-grad: #ffffff;
-  --shadow-soft: 0 1px 3px #dce6e2;
-  --shadow-pop: 0 16px 40px #d6d6d6;
-  --nav-label: #94a3b8;
 
-  /* Skala tunggal tipografi tabel versi kartu (mobile). Dipakai tabel data,
-     detail, dan daftar agar ukuran font seragam di semua halaman. */
-  --table-card-title: 13px;
-  --table-card-value: 12.5px;
-  --table-card-sub: 11.5px;
-  --table-card-label: 10px;
-  --table-card-index: 10.5px;
-
-  /* Palet aksi tabel (baca/ubah/hapus/hijau). */
-  --action-blue-bg: #eff6ff;
-  --action-blue-border: #dbeafe;
-  --action-blue-fg: #2563eb;
-  --action-blue-bg-hover: #dbeafe;
-  --action-blue-border-hover: #bfdbfe;
-  --action-blue-fg-hover: #1d4ed8;
-  --action-amber-bg: #fffbeb;
-  --action-amber-border: #fde68a;
-  --action-amber-fg: #b45309;
-  --action-amber-bg-hover: #fef3c7;
-  --action-amber-border-hover: #fcd34d;
-  --action-amber-fg-hover: #92400e;
-  --action-red-bg: #fef2f2;
-  --action-red-border: #fecaca;
-  --action-red-fg: #dc2626;
-  --action-red-bg-hover: #fee2e2;
-  --action-red-border-hover: #fca5a5;
-  --action-red-fg-hover: #b91c1c;
-  --action-green-bg: #ecfdf5;
-  --action-green-border: #a7f3d0;
-  --action-green-fg: #059669;
-  --action-green-bg-hover: #d1fae5;
-  --action-green-border-hover: #6ee7b7;
-  --action-green-fg-hover: #047857;
-
-  color-scheme: light;
-  background: var(--page-grad);
+  background: #f8fafc;
   color: var(--text);
   font-size: 13.5px;
+}
+
+[data-theme='dark'] .app--dashboard {
+  --bg: #111c2e;
+  --bg-secondary: #0b1220;
+  --text: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --border: #273449;
+  --danger: #f87171;
+
+  background: #0b1220;
 }
 
 /* Navbar publik & footer tidak dipakai di dalam dashboard. */
@@ -79,7 +52,11 @@
 
 .app--dashboard > .main {
   padding-block-start: 0;
-  background: var(--page-grad);
+  background: #f8fafc;
+}
+
+[data-theme='dark'] .app--dashboard > .main {
+  background: #0b1220;
 }
 
 .dash {
@@ -91,9 +68,9 @@
   max-inline-size: var(--maxw);
   margin-inline: auto;
   padding: 16px clamp(12px, 2vw, 24px) 28px;
-  background: var(--page-grad);
+  background: transparent;
   color: var(--text);
-  font-family: 'Plus Jakarta Sans', var(--font);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -102,10 +79,8 @@
   color: var(--accent);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash a:hover {
-    color: var(--accent-hover);
-  }
+.dash a:hover {
+  color: var(--accent-hover);
 }
 
 .dash :focus-visible {

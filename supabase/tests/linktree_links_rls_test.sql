@@ -22,7 +22,7 @@ SELECT ok(has_table_privilege('authenticated', 'public.linktree_links', 'DELETE'
 SET LOCAL ROLE anon;
 SELECT results_eq(
 	$$SELECT title FROM public.linktree_links WHERE id = '00000000-0000-4000-8000-000000000001'$$,
-	ARRAY['Website & PL']::text[],
+	ARRAY['Website']::text[],
 	'anon can read the seeded website link'
 );
 SELECT is_empty(
@@ -39,7 +39,7 @@ SELECT is_empty(
 );
 SELECT results_eq(
 	$$SELECT title FROM public.linktree_links WHERE id = '00000000-0000-4000-8000-000000000001'$$,
-	ARRAY['Website & PL']::text[],
+	ARRAY['Website']::text[],
 	'anon update leaves the website link unchanged'
 );
 SELECT is_empty(
@@ -48,7 +48,7 @@ SELECT is_empty(
 );
 SELECT results_eq(
 	$$SELECT title FROM public.linktree_links WHERE id = '00000000-0000-4000-8000-000000000001'$$,
-	ARRAY['Website & PL']::text[],
+	ARRAY['Website']::text[],
 	'anon delete leaves the website link unchanged'
 );
 
@@ -56,7 +56,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT results_eq(
 	$$SELECT title FROM public.linktree_links WHERE id = '00000000-0000-4000-8000-000000000001'$$,
-	ARRAY['Website & PL']::text[],
+	ARRAY['Website']::text[],
 	'signed-in non-admin can read public links'
 );
 SELECT throws_ok(

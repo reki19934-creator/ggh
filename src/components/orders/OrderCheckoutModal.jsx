@@ -2,7 +2,7 @@ import CheckoutPanel from '../CheckoutPanel.jsx'
 import Field from '../Field.jsx'
 import ModalShell from '../ModalShell.jsx'
 import { formatPrice, formatProductPrice } from '../../data/products.js'
-import { ORDER_APPROVED, ORDER_PENDING } from '../../utils/orderUtils.jsx'
+import { ORDER_APPROVED, ORDER_PENDING } from './orderUtils.jsx'
 
 /** Modal for creating an order directly from the package catalog. */
 export default function OrderCheckoutModal({
@@ -34,7 +34,7 @@ export default function OrderCheckoutModal({
           lines={lines}
           onSubmit={onSubmit}
           onAddOnsChange={onAddOnsChange}
-          submitLabel={`Simpan pesanan · DP ${formatPrice(totals.dp)}`}
+          submitLabel={`Simpan pesanan Â· DP ${formatPrice(totals.dp)}`}
           onChangeQty={(line, qty) => {
             const product = products.find((p) => p.id === line.productId)
             if (product) onSetQty(product, qty)
@@ -62,7 +62,7 @@ export default function OrderCheckoutModal({
                   <label htmlFor={`pick-${product.id}`} className="pick-item__label">
                     <img src={product.image} alt="" loading="lazy" />
                     <span>
-                      {product.name} · {formatProductPrice(product)}
+                      {product.name} Â· {formatProductPrice(product)}
                     </span>
                   </label>
                   <label className="visually-hidden" htmlFor={`pick-qty-${product.id}`}>

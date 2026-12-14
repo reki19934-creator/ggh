@@ -17,15 +17,15 @@ export default function Linktree() {
       <div className="linktree-page__inner">
         <img
           className="linktree-page__cover"
-          src="/masa-poto-cover.png"
-          alt="Photography dan videography Masa Poto untuk acara pernikahan"
+          src="/Desain%20tanpa%20judul.png"
+          alt="Photobooth Waktu Foto untuk acara pernikahan"
         />
         <header className="linktree-page__intro">
           <p>{BRAND_TAGLINE}</p>
-          <h1 id="linktree-title">Masa Poto</h1>
+          <h1 id="linktree-title">Waktu Foto</h1>
           <span>Temukan layanan dan hubungi kami melalui tautan berikut.</span>
         </header>
-        <nav className="linktree-page__links" aria-label="Tautan Masa Poto">
+        <nav className="linktree-page__links" aria-label="Tautan Waktu Foto">
           {links.map((link, index) => (
             <a
               className="linktree-link"

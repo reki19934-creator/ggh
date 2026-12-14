@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import Field from '../Field.jsx'
 import FieldGrid from '../FieldGrid.jsx'
 import ModalShell from '../ModalShell.jsx'
-import SubmitButton from '../SubmitButton.jsx'
 import { formatPrice } from '../../data/products.js'
 import { orderFinance } from '../../data/dashboard.js'
 
@@ -17,23 +15,10 @@ export default function SettlementModal({
   onProofChange,
   onSubmit,
 }) {
-  const [saving, setSaving] = useState(false)
-
-  async function handleSubmit(event) {
-    const result = onSubmit?.(event)
-    if (!result || typeof result.then !== 'function') return
-    setSaving(true)
-    try {
-      await result
-    } finally {
-      setSaving(false)
-    }
-  }
-
   return (
     <ModalShell open={open} labelledBy="settlement-dialog-title" onClose={onClose}>
       {draft && (
-        <form className="modal__form" onSubmit={handleSubmit}>
+        <form className="modal__form" onSubmit={onSubmit}>
           <h2 id="settlement-dialog-title" className="modal__title">
             Catat pelunasan
           </h2>
@@ -104,10 +89,12 @@ export default function SettlementModal({
             </Field>
           </FieldGrid>
           <div className="modal__actions">
-            <button type="button" className="btn btn--ghost" onClick={onClose} disabled={saving}>
+            <button type="button" className="btn btn--ghost" onClick={onClose}>
               Batal
             </button>
-            <SubmitButton loading={saving} loadingLabel="Menyimpan…">Simpan pelunasan</SubmitButton>
+            <button type="submit" className="btn">
+              Simpan pelunasan
+            </button>
           </div>
         </form>
       )}

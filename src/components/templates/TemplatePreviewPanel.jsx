@@ -1,7 +1,7 @@
 import Field from '../Field.jsx'
 import FieldGrid from '../FieldGrid.jsx'
 import { waLink } from '../../data/brand.js'
-import { templateTypeLabel } from '../../utils/templateUtils.jsx'
+import { templateTypeLabel } from './templateUtils.jsx'
 
 /** Live preview panel for testing a template against sample order data. */
 export default function TemplatePreviewPanel({

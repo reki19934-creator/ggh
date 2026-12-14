@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../context/StoreContext.jsx'
 import { formatPrice } from '../data/products.js'
 import {
@@ -17,16 +17,18 @@ import FilterToolbar from '../components/FilterToolbar.jsx'
 import MiniStats from '../components/MiniStats.jsx'
 import PageHead from '../components/PageHead.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
+import DetailDialog from '../components/DetailDialog.jsx'
 import DetailButton from '../components/DetailButton.jsx'
 import IconAction from '../components/IconAction.jsx'
 import TableActions from '../components/TableActions.jsx'
-import { DASHBOARD_PATHS as D, dashboardDetailPath, dashboardPath, orderInvoicePath } from '../routes/paths.js'
+import { DASHBOARD_PATHS as D, dashboardPath, orderInvoicePath } from '../routes/paths.js'
 import { inDateRange } from '../utils/filters.js'
 
 const QUICK_LINKS = [
   { to: dashboardPath(D.orders), title: 'Pesanan', note: 'Verifikasi bukti transfer dan invoice.' },
   { to: dashboardPath(D.clients), title: 'Klien', note: 'Kontak yang tersinkron dengan pesanan.' },
   { to: dashboardPath(D.finance), title: 'Keuangan', note: 'Pemasukan dan pengeluaran usaha.' },
+  { to: dashboardPath(D.services), title: 'Layanan', note: 'Ubah keterangan dan gambar booth.' },
   { to: dashboardPath(D.packages), title: 'Kelola paket', note: 'Atur harga, isi, dan gambar paket.' },
   { to: dashboardPath(D.projects), title: 'Kelola Acara', note: 'Perbarui dokumentasi acara.' },
   { to: dashboardPath(D.templates), title: 'Template', note: 'Catatan invoice dan pesan WhatsApp.' },
@@ -34,7 +36,9 @@ const QUICK_LINKS = [
 
 export default function DashboardHome() {
   const { orders, expenses, products, projects, profile } = useStore()
+  const [detail, setDetail] = useState(null)
   const [range, setRange] = useState({ from: '', to: '' })
+  const navigate = useNavigate()
 
   usePageTitle('Ringkasan')
 
@@ -60,7 +64,7 @@ export default function DashboardHome() {
     { key: 'total', label: 'Total', render: (order) => formatPrice(order.total) },
     {
       key: 'dp',
-      label: 'DP 50%',
+      label: 'DP 30%',
       render: (order) => formatPrice(orderFinance(order).dp),
     },
     { key: 'status', label: 'Status', render: (order) => <StatusBadge status={order.status} /> },
@@ -69,7 +73,7 @@ export default function DashboardHome() {
       label: 'Aksi',
       render: (order) => (
         <TableActions>
-          <DetailButton to={dashboardDetailPath(D.orders, order.id)} />
+          <DetailButton onClick={() => setDetail(order)} />
           <IconAction
             icon="download"
             label="Buka invoice"
@@ -88,7 +92,7 @@ export default function DashboardHome() {
         title="Ringkasan"
         subtitle={
           <>
-            Halo {profile.name.split(' ')[0]}, ini kondisi pesanan, keuangan, dan katalog Masa Poto
+            Halo {profile.name.split(' ')[0]}, ini kondisi pesanan, keuangan, dan katalog Waktu Foto
             hari ini.
           </>
         }
@@ -130,11 +134,11 @@ export default function DashboardHome() {
         </div>
         <div className="stat">
           <p className="stat__value">{formatPrice(finance.dp)}</p>
-          <p className="stat__label">DP diterima (50%)</p>
+          <p className="stat__label">DP diterima (30%)</p>
         </div>
         <div className="stat">
           <p className="stat__value">{formatPrice(finance.remaining)}</p>
-          <p className="stat__label">Pelunasan H-3 (50%)</p>
+          <p className="stat__label">Pelunasan H-3 (70%)</p>
         </div>
         <div className="stat">
           <p className="stat__value">{products.length}</p>
@@ -154,7 +158,7 @@ export default function DashboardHome() {
                 Data keuangan
               </h2>
               <p className="panel__note">
-                Mengikuti pembayaran 50% di awal dan pelunasan H-3 dari setiap pesanan.
+                Mengikuti pembayaran 30% di awal dan pelunasan H-3 dari setiap pesanan.
               </p>
             </div>
             <Link className="btn btn--sm btn--ghost" to={dashboardPath(D.orders)}>
@@ -281,6 +285,37 @@ export default function DashboardHome() {
           emptyDescription="Pesanan dari halaman Paket akan muncul di sini."
         />
       </section>
+
+      <DetailDialog
+        open={Boolean(detail)}
+        title={detail?.id ?? ''}
+        eyebrow="Detail pesanan terbaru"
+        onClose={() => setDetail(null)}
+        sections={[
+          {
+            title: 'Pesanan',
+            items: detail && [
+              { label: 'Status', value: <StatusBadge status={detail.status} /> },
+              { label: 'Tanggal', value: detail.date || '—' },
+              { label: 'Pemesan', value: detail.customer?.name || '—' },
+              { label: 'WhatsApp', value: detail.customer?.phone || '—' },
+              { label: 'Item', value: (detail.items ?? []).join(', ') || '—' },
+              { label: 'Total', value: formatPrice(detail.total) },
+              { label: 'DP 30%', value: formatPrice(orderFinance(detail).dp) },
+              { label: 'Pelunasan H-3', value: formatPrice(orderFinance(detail).remaining) },
+            ],
+          },
+        ]}
+        actions={[
+          {
+            label: 'Kelola pesanan',
+            onClick: () => {
+              setDetail(null)
+              navigate(dashboardPath(D.orders))
+            },
+          },
+        ]}
+      />
     </div>
   )
 }

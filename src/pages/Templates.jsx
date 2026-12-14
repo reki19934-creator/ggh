@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRef, useState } from 'react'
 import { useStore } from '../context/StoreContext.jsx'
+import { waLink } from '../data/brand.js'
 import {
   TEMPLATE_TYPES,
   buildTemplateContext,
@@ -11,9 +11,9 @@ import usePageTitle from '../hooks/usePageTitle.js'
 import EmptyState from '../components/EmptyState.jsx'
 import DataTable from '../components/DataTable.jsx'
 import DateRangeFilter from '../components/DateRangeFilter.jsx'
+import DetailDialog from '../components/DetailDialog.jsx'
 import DetailButton from '../components/DetailButton.jsx'
 import Field from '../components/Field.jsx'
-import { useFeedback } from '../components/FeedbackProvider.jsx'
 import IconAction from '../components/IconAction.jsx'
 import FilterBar from '../components/FilterBar.jsx'
 import FilterToolbar from '../components/FilterToolbar.jsx'
@@ -22,17 +22,23 @@ import PageHead from '../components/PageHead.jsx'
 import SearchField from '../components/SearchField.jsx'
 import TableActions from '../components/TableActions.jsx'
 import TemplatePreviewPanel from '../components/templates/TemplatePreviewPanel.jsx'
+import TemplateFormModal from '../components/templates/TemplateFormModal.jsx'
 import {
+  EMPTY_TEMPLATE,
   TEMPLATE_PLACEHOLDERS,
+  buildTemplateDetailSections,
+  newTemplateId,
   templateTypeLabel,
-} from '../utils/templateUtils.jsx'
-import { dashboardDetailPath, dashboardFormPath } from '../routes/paths.js'
+} from '../components/templates/templateUtils.jsx'
 import { copyText } from '../utils/clipboard.js'
-import { dateOf, inDateRange } from '../utils/filters.js'
+import { dateOf, inDateRange, todayISO } from '../utils/filters.js'
 
 export default function Templates() {
-  const { templates, deleteTemplate, orders, settings } = useStore()
-  const { confirm, notify } = useFeedback()
+  const { templates, saveTemplate, deleteTemplate, orders, settings } = useStore()
+  const dialogRef = useRef(null)
+  const [draft, setDraft] = useState(null)
+  const [editingId, setEditingId] = useState(null)
+  const [showTitleError, setShowTitleError] = useState(false)
   const [previewId, setPreviewId] = useState('')
   const [sampleOrderId, setSampleOrderId] = useState('')
   const [copied, setCopied] = useState(false)
@@ -40,7 +46,7 @@ export default function Templates() {
   const [range, setRange] = useState({ from: '', to: '' })
   const [typeFilter, setTypeFilter] = useState('Semua')
   const [defaultFilter, setDefaultFilter] = useState('Semua')
-  const navigate = useNavigate()
+  const [detail, setDetail] = useState(null)
 
   usePageTitle('Template')
 
@@ -61,23 +67,19 @@ export default function Templates() {
   const columns = [
     { key: 'title', label: 'Judul', rowHeader: true, render: (template) => template.title },
     { key: 'type', label: 'Jenis', render: (template) => templateTypeLabel(template.type) },
-    { key: 'isDefault', label: 'Default', render: (template) => (template.isDefault ? 'Ya' : '—') },
+    { key: 'isDefault', label: 'Default', render: (template) => (template.isDefault ? 'Ya' : 'â€”') },
     {
       key: 'action',
       label: 'Aksi',
       render: (template) => (
         <TableActions>
-          <DetailButton to={dashboardDetailPath('templates', template.id)} />
+          <DetailButton onClick={() => setDetail(template)} />
           <IconAction
             icon="image"
             label="Pratinjau template"
             onClick={() => setPreviewId(template.id)}
           />
-          <IconAction
-            icon="edit"
-            label="Ubah template"
-            onClick={() => navigate(dashboardFormPath('templates', template.id))}
-          />
+          <IconAction icon="edit" label="Ubah template" onClick={() => openEdit(template)} />
           <IconAction
             icon="trash"
             label="Hapus template"
@@ -98,22 +100,55 @@ export default function Templates() {
   const rendered = renderTemplate(selected?.body, context)
 
   function openNew() {
-    navigate(dashboardFormPath('templates'))
+    setEditingId(null)
+    setDraft({ ...EMPTY_TEMPLATE })
+    setShowTitleError(false)
   }
 
-  async function handleDelete(template) {
-    const ok = await confirm({
-      title: 'Hapus template?',
-      description: `Template “${template.title}” akan dihapus permanen.`,
-      confirmLabel: 'Hapus',
-      tone: 'danger',
+  function openEdit(template) {
+    setEditingId(template.id)
+    setDraft({ ...template })
+    setShowTitleError(false)
+  }
+
+  function closeDialog() {
+    setEditingId(null)
+    setDraft(null)
+  }
+
+  function update(patch) {
+    setDraft((current) => ({ ...current, ...patch }))
+  }
+
+  function handleSave(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    if (!form.checkValidity()) {
+      form.querySelector(':invalid')?.focus()
+      return
+    }
+    if (!draft.title.trim()) {
+      setShowTitleError(true)
+      dialogRef.current?.querySelector('#t-title')?.focus()
+      return
+    }
+
+    saveTemplate({
+      id: editingId ?? newTemplateId(),
+      type: draft.type,
+      title: draft.title.trim(),
+      body: draft.body.trim(),
+      isDefault: Boolean(draft.isDefault),
+      createdAt: draft.createdAt || todayISO(),
+      updatedAt: todayISO(),
     })
-    if (!ok) return
-    try {
-      await deleteTemplate(template.id)
+    closeDialog()
+  }
+
+  function handleDelete(template) {
+    if (window.confirm(`Hapus template â€œ${template.title}â€?`)) {
+      deleteTemplate(template.id)
       if (previewId === template.id) setPreviewId('')
-    } catch (deleteError) {
-      notify(deleteError.message || 'Template gagal dihapus.', { tone: 'error' })
     }
   }
 
@@ -237,8 +272,6 @@ export default function Templates() {
           columns={columns}
           rows={visible}
           total={templates.length}
-          sortable
-          pageSize={20}
           emptyTitle="Belum ada template."
           emptyDescription="Tambahkan template catatan invoice atau pesan WhatsApp."
         />
@@ -254,6 +287,36 @@ export default function Templates() {
         copied={copied}
         onSelect={setPreviewId}
         onCopy={handleCopy}
+      />
+
+      <TemplateFormModal
+        modalRef={dialogRef}
+        draft={draft}
+        editingId={editingId}
+        showTitleError={showTitleError}
+        onClearTitleError={() => setShowTitleError(false)}
+        onClose={closeDialog}
+        onSave={handleSave}
+        onUpdate={update}
+      />
+
+      <DetailDialog
+        open={Boolean(detail)}
+        title={detail?.title ?? ''}
+        eyebrow={detail?.type === 'whatsapp' ? 'Detail chat template' : 'Detail template'}
+        onClose={() => setDetail(null)}
+        sections={buildTemplateDetailSections(detail, context)}
+        actions={
+          detail?.type === 'whatsapp'
+            ? [
+                {
+                  label: 'Kirim via WhatsApp',
+                  onClick: () =>
+                    window.open(waLink(renderTemplate(detail.body, context)), '_blank', 'noreferrer'),
+                },
+              ]
+            : []
+        }
       />
     </div>
   )

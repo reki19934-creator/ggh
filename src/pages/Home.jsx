@@ -1,44 +1,54 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../context/StoreContext.jsx'
+import { PackageFeatures } from '../components/PackageCard.jsx'
 import { toProjectTile } from '../data/projects.js'
+import {
+  ADD_ONS,
+  PAYMENT_TERMS,
+  formatProductPrice,
+} from '../data/products.js'
 import { ADMIN_WA_DISPLAY, waLink } from '../data/brand.js'
 import { DEFAULT_SETTINGS } from '../data/defaults.js'
 import useReveal from '../hooks/useReveal.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 
 // Beranda bergaya editorial: hero lengket dengan slide bergulir, dokumentasi,
-// alur pemesanan, dan CTA. Daftar paket tidak lagi ditampilkan di sini; link
-// paket dibagikan admin lewat chat WhatsApp.
+// tiga booth, empat paket, alur pemesanan, dan CTA. Checkout tetap di /paket.
+const BOOTH_SLUGS = ['photobooth', 'hellobooth', 'videobooth-360']
+
+const BOOTH_LINES = {
+  photobooth: 'Cetak langsung, tamu pulang membawa foto.',
+  hellobooth: 'Konsep telephone yang bikin tamu betah berpose.',
+  'videobooth-360': 'Video 360 yang siap dibagikan di tempat.',
+}
+
+const BOOTH_TONES = ['lime', 'bone', 'violet']
 
 const STEPS = [
   {
-    title: 'Pilih paket sesi.',
-    text: 'Pilih paket pre-wedding, engagement, wedding, atau wedding intimate sesuai kebutuhan.',
+    title: 'Pilih konsep booth.',
+    text: 'Pilih Photobooth, Hellobooth, Videobooth 360, atau bundling untuk resepsi Anda.',
   },
   {
-    title: 'Atur detail acara.',
-    text: 'Isi tanggal, lokasi, dan durasi sesi. Tambahkan layanan ekstra bila dibutuhkan.',
+    title: 'Atur detail wedding.',
+    text: 'Isi tanggal, lokasi, dan durasi acara. Tambahkan layanan ekstra bila dibutuhkan.',
   },
   {
     title: 'Konfirmasi booking.',
-    text: 'Tanggal dikunci setelah DP 50% diterima. Pelunasan dilakukan 3 hari sebelum sesi.',
+    text: 'Tanggal terkonfirmasi setelah DP 30% dibayar. Pelunasan dilakukan H-3.',
   },
   {
-    title: 'Jalani momennya.',
-    text: 'Tim fotografer dan videografer mendokumentasikan sesi sesuai konsep yang disepakati.',
+    title: 'Nikmati hari wedding.',
+    text: 'Tim menyiapkan booth sesuai jadwal dan membantu tamu sepanjang sesi resepsi.',
   },
 ]
 
-// Grid dokumentasi beranda: 3 kolom × 2 baris (6 kartu). Sisa acara ada di
-// halaman /proyek lewat tombol "Semua Acara".
-const HOME_WORK_LIMIT = 6
-
-function WorkCard({ project, number }) {
+function WorkCard({ project, number, variant }) {
   if (!project) return null
 
   return (
-    <article className="wf-card wf-reveal">
+    <article className={`wf-card wf-card--${variant} wf-reveal`}>
       <Link to={`/proyek/${project.id}`} aria-label={`Lihat Acara ${project.name}`}>
         <span className="wf-card__img">
           <img src={project.image} alt={`${project.name} — ${project.tagline}`} loading="lazy" />
@@ -57,8 +67,30 @@ function WorkCard({ project, number }) {
   )
 }
 
+function PackageTile({ product }) {
+  return (
+    <article className="wf-package wf-reveal" id={product.id}>
+      <div className="wf-package__img">
+        <img src={product.image} alt={`${product.name} — ${product.tagline}`} loading="lazy" />
+      </div>
+      <div className="wf-package__body">
+        <p className="wf-lbl">{product.eyebrow}</p>
+        <h3>{product.name}</h3>
+        <p className="wf-package__desc">{product.description}</p>
+        <PackageFeatures items={(product.features ?? []).slice(0, 4)} name={product.name} />
+        <div className="wf-package__foot">
+          <strong>{formatProductPrice(product)}</strong>
+          <Link className="wf-btn wf-btn--ink wf-btn--sm" to={`/paket#${product.id}`}>
+            Pilih paket <i aria-hidden="true">→</i>
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 export default function Home() {
-  const { projects, settings } = useStore()
+  const { products, projects, categories, settings } = useStore()
   const heroRef = useRef(null)
   const barRef = useRef(null)
   const slidesRef = useRef([])
@@ -67,7 +99,13 @@ export default function Home() {
   useReveal()
   usePageTitle('Beranda')
 
-  // Reel sepenuhnya diatur dari Pengaturan.
+  const booths = BOOTH_SLUGS.map((slug) =>
+    categories.find((category) => category.slug === slug),
+  ).filter(Boolean)
+
+  const productById = (id) => products.find((product) => product.id === id)
+
+  // Reel sepenuhnya diatur dari Pengaturan, bukan dari paket/kategori.
   const heroSlides = (
     Array.isArray(settings.heroSlides) ? settings.heroSlides : DEFAULT_SETTINGS.heroSlides
   ).filter((slide) => slide?.image || slide?.video)
@@ -76,6 +114,27 @@ export default function Home() {
     .join('|')
 
   const work = projects.map(toProjectTile)
+
+  const occasions = [
+    {
+      title: 'Wedding & lamaran',
+      text: 'Foto bersama tamu, cetak langsung, dan video 360 yang dibagikan ke grup undangan.',
+      slug: 'photobooth',
+      image: booths[0]?.image,
+    },
+    {
+      title: 'Acara keluarga',
+      text: 'Syukuran, ulang tahun, dan anniversary terasa lebih hangat dengan booth di tengah acara.',
+      slug: 'hellobooth',
+      image: booths[1]?.image,
+    },
+    {
+      title: 'Gathering kantor',
+      text: 'Hellobooth jadi ice breaker, photobooth jadi goodie bag, videobooth jadi pusat perhatian.',
+      slug: 'videobooth-360',
+      image: booths[2]?.image,
+    },
+  ].filter((row) => row.image)
 
   useEffect(() => {
     const section = heroRef.current
@@ -102,7 +161,7 @@ export default function Home() {
       const vw = window.innerWidth
       const vh = window.innerHeight
       const widthRatio = vw <= 560 ? 0.92 : vw <= 900 ? 0.88 : 0.62
-      const topRatio = vw <= 560 ? 0.52 : vw <= 900 ? 0.57 : 0.69
+      const topRatio = vw <= 560 ? 0.58 : vw <= 900 ? 0.57 : 0.69
       const startWidth = Math.min(vw * widthRatio, vh * 0.96)
       const startHeight = startWidth * (9 / 16)
       const startTop = vh * topRatio
@@ -184,7 +243,7 @@ export default function Home() {
       section.style.removeProperty('--reel-scale')
       section.style.removeProperty('--reel-shift')
     }
-  }, [heroKey, heroSlides.length])
+  }, [heroKey])
 
   useEffect(() => {
     slidesRef.current.slice(0, heroSlides.length).forEach((node, index) => {
@@ -201,33 +260,33 @@ export default function Home() {
           <div className="wf-hero__head">
             <p className="wf-eyebrow">
               <span className="wf-dot" aria-hidden="true" />
-              Wedding photography · Masa Poto
+              Wedding photobooth · Waktu Foto
             </p>
             <h1 className="wf-hero__title" id="wf-hero-title">
               <span className="wf-line-mask">
-                <span>Momen wedding.</span>
+                <span>Photobooth wedding.</span>
               </span>
               <span className="wf-line-mask">
-                <span>Foto dan film dibuat.</span>
+                <span>Foto dicetak langsung.</span>
               </span>
               <span className="wf-line-mask">
                 <span>Untuk setiap tamu.</span>
               </span>
             </h1>
             <div className="wf-hero__cta">
-              <Link className="wf-btn wf-btn--ink" to="/paket#wedding-standard">
-                Pilih paket Wedding <i aria-hidden="true">→</i>
+              <Link className="wf-btn wf-btn--ink" to="/paket#paket-photobooth">
+                Pilih paket Photobooth <i aria-hidden="true">→</i>
               </Link>
               <span className="wf-hero__note">
-                1 Photographer · 1 Assist · Concept consultation · Foto &amp; video terpilih
+                Operator &amp; asisten · Unlimited print · Frame foto wedding
               </span>
             </div>
           </div>
 
           <Link
             className="wf-reel"
-            to={heroSlides[activeSlide]?.to ?? '/paket'}
-            aria-label={`Lihat keterangan ${heroSlides[activeSlide]?.label ?? 'sesi'}`}
+            to={heroSlides[activeSlide]?.to ?? '/kategori'}
+            aria-label={`Lihat keterangan ${heroSlides[activeSlide]?.label ?? 'booth'}`}
           >
             <div className="wf-reel__frames">
               {heroSlides.map((slide, index) => {
@@ -265,7 +324,7 @@ export default function Home() {
               })}
             </div>
             <div className="wf-reel__ui">
-              <span className="wf-reel__tag">{heroSlides[activeSlide]?.label ?? 'Sesi'}</span>
+              <span className="wf-reel__tag">{heroSlides[activeSlide]?.label ?? 'Booth'}</span>
               <span className="wf-reel__count">
                 {String(activeSlide + 1).padStart(2, '0')} / {String(heroSlides.length).padStart(2, '0')}
               </span>
@@ -278,17 +337,17 @@ export default function Home() {
       </section>
 
       <section className="wf-about" aria-labelledby="wf-about-title">
-        <p className="wf-lbl wf-reveal">Masa Poto — Photography &amp; Videography</p>
+        <p className="wf-lbl wf-reveal">Wedding Photobooth</p>
         <h2 className="wf-about__text" id="wf-about-title">
           <span className="wf-line-mask wf-reveal">
-            <span>Setiap momen berjalan dengan caranya sendiri.</span>
+            <span>Tamu berpose di resepsi.</span>
           </span>
           <span className="wf-line-mask wf-reveal">
-            <span>Kami tinggal lebih lama di dalamnya.</span>
+            <span>Foto dicetak langsung untuk dibawa pulang.</span>
           </span>
         </h2>
         <p className="wf-about__note wf-reveal">
-          Kami bukan sekadar melihat · Kami memahami apa yang ingin diingat
+          Operator &amp; asisten · Cetak tanpa batas · Template &amp; frame sesuai tema
         </p>
       </section>
 
@@ -302,9 +361,115 @@ export default function Home() {
           </Link>
         </div>
         <div className="wf-cards">
-          {work.slice(0, HOME_WORK_LIMIT).map((project, index) => (
-            <WorkCard project={project} number={index + 1} key={project.id} />
+          {Array.from({ length: Math.ceil(work.length / 2) }, (_, pairIndex) => (
+            <div className="wf-pair" key={pairIndex}>
+              {work.slice(pairIndex * 2, pairIndex * 2 + 2).map((project, cardIndex) => {
+                const number = pairIndex * 2 + cardIndex + 1
+                const variant = number % 2 === 1 ? 'l' : 's'
+
+                if (pairIndex % 2 === 1) {
+                  return (
+                    <WorkCard
+                      project={project}
+                      number={number}
+                      variant={variant === 'l' ? 's' : 'l'}
+                      key={project.id}
+                    />
+                  )
+                }
+
+                return (
+                  <WorkCard
+                    project={project}
+                    number={number}
+                    variant={variant}
+                    key={project.id}
+                  />
+                )
+              })}
+            </div>
           ))}
+        </div>
+      </section>
+
+      <section className="wf-services" aria-labelledby="wf-services-title">
+        <h2 className="wf-services__title wf-reveal" id="wf-services-title">
+          Photobooth, Hellobooth,
+          <br />
+          dan Videobooth 360.
+        </h2>
+        <div className="wf-stack">
+          {booths.map((booth, index) => {
+            const product = productById(booth.packageIds?.[0])
+            const features = product?.features ?? []
+
+            return (
+              <article
+                className={`wf-svc wf-svc--${BOOTH_TONES[index] ?? 'bone'}`}
+                style={{ '--i': index, '--n': booths.length }}
+                key={booth.slug}
+              >
+                <header className="wf-svc__head">
+                  <h3>{booth.label}</h3>
+                  <p className="wf-svc__line">{BOOTH_LINES[booth.slug]}</p>
+                </header>
+                <div className="wf-svc__foot">
+                  <p className="wf-svc__body">{booth.description}</p>
+                  <dl className="wf-svc__spec">
+                    <div>
+                      <dt>Durasi</dt>
+                      <dd>Max 3 hours</dd>
+                    </div>
+                    <div>
+                      <dt>Termasuk</dt>
+                      <dd>{features.slice(0, 3).join(' · ') || booth.points?.[0]?.title}</dd>
+                    </div>
+                    <div>
+                      <dt>Pembayaran</dt>
+                      <dd>{PAYMENT_TERMS.join(' · ')}</dd>
+                    </div>
+                  </dl>
+                  <Link className="wf-btn wf-btn--ink" to={`/kategori/${booth.slug}`}>
+                    Baca keterangan <i aria-hidden="true">→</i>
+                  </Link>
+                </div>
+                <div className="wf-svc__fig">
+                  <img src={booth.gallery?.[0] ?? booth.image} alt={`${booth.label} saat acara`} loading="lazy" />
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="wf-packages" aria-labelledby="wf-packages-title">
+        <div className="wf-sech wf-reveal">
+          <h2 className="wf-h2" id="wf-packages-title">
+            {products.length} paket wedding, satu checkout.
+          </h2>
+          <Link className="wf-btn wf-btn--line" to="/paket">
+            Buka halaman paket <i aria-hidden="true">→</i>
+          </Link>
+        </div>
+        <div className="wf-package-grid">
+          {products.map((product) => (
+            <PackageTile key={product.id} product={product} />
+          ))}
+        </div>
+        <div className="wf-terms wf-reveal">
+          <div>
+            <p className="wf-lbl">Ketentuan pembayaran</p>
+            <p>{PAYMENT_TERMS.join(' · ')}</p>
+          </div>
+          <div>
+            <p className="wf-lbl">Layanan tambahan</p>
+            <p>
+              {ADD_ONS[0]?.label} — {ADD_ONS[0]?.detail}
+            </p>
+          </div>
+          <Link className="wf-btn wf-btn--ink" to="/paket">
+            Pilih paket <i aria-hidden="true">→</i>
+          </Link>
         </div>
       </section>
 
@@ -313,9 +478,9 @@ export default function Home() {
           <div className="wf-process__head wf-reveal">
             <p className="wf-lbl">Cara kami bekerja</p>
             <h2 className="wf-h2" id="wf-process-title">
-              Booking sesi.
+              Booking booth.
               <br />
-              <span>Kami siapkan konsepnya.</span>
+              <span>Kami siapkan untuk wedding.</span>
             </h2>
           </div>
           <ol className="wf-steps">
@@ -332,6 +497,42 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="wf-words" aria-labelledby="wf-words-title">
+        <div className="wf-words__head wf-reveal">
+          <div>
+            <p className="wf-lbl">Wedding photobooth</p>
+            <h2 className="wf-h2" id="wf-words-title">
+              Operator bantu tamu.
+              <br />
+              <span>Foto siap dibawa pulang.</span>
+            </h2>
+          </div>
+          <div className="wf-score">
+            <span className="wf-score__num">{booths.length}</span>
+            <span className="wf-score__label">pilihan suasana booth</span>
+          </div>
+        </div>
+        <ul className="wf-jrows">
+          {occasions.map((row, index) => (
+            <li className="wf-jrow wf-reveal" key={row.title}>
+              <Link to={`/kategori/${row.slug}`}>
+                <span className="wf-jrow__img">
+                  <img src={row.image} alt={`${row.title} dengan booth Waktu Foto`} loading="lazy" />
+                </span>
+                <span className="wf-jrow__body">
+                  <span className="wf-jrow__meta">Acara · {String(index + 1).padStart(2, '0')}</span>
+                  <span className="wf-jrow__title">{row.title}</span>
+                </span>
+                <span className="wf-jrow__sum">{row.text}</span>
+                <span className="wf-jrow__more" aria-hidden="true">
+                  Baca keterangan <i>→</i>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="wf-cta" id="kontak">
         <p className="wf-lbl wf-reveal">Mulai pesan</p>
         <h2 className="wf-cta__title">
@@ -343,7 +544,7 @@ export default function Home() {
           </span>
         </h2>
         <p className="wf-cta__sub wf-reveal">
-          Pilih paket, isi detail acara, dan checkout langsung. DP 50%, pelunasan 3 hari sebelum sesi, Add Ons
+          Pilih paket, isi detail acara, dan checkout langsung. DP 30%, pelunasan H-3, Add Ons
           tersedia di halaman paket.
         </p>
         <div className="wf-cta__btns wf-reveal">
@@ -352,7 +553,7 @@ export default function Home() {
           </Link>
           <a
             className="wf-cta__mail"
-            href={waLink('Halo Masa Poto, saya ingin bertanya soal paket photography & videography.')}
+            href={waLink('Halo Waktu Foto, saya ingin bertanya soal Photobooth, Hellobooth, atau Videobooth 360.')}
             target="_blank"
             rel="noreferrer"
           >

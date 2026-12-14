@@ -1,20 +1,10 @@
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import Icon from './Icon.jsx'
 
 // Kerangka dialog CRUD. Saat `open` diberikan, dialog dibuka/ditutup oleh state;
 // tanpa `open`, komponen tetap bisa dipakai dengan showModal() manual (kompatibel).
 export const ModalShell = forwardRef(function ModalShell(
-  {
-    open,
-    resetScrollKey,
-    title,
-    titleId = 'modal-title',
-    labelledBy,
-    onClose,
-    wide = false,
-    children,
-    className = '',
-  },
+  { open, title, titleId = 'modal-title', labelledBy, onClose, wide = false, children, className = '' },
   forwardedRef,
 ) {
   const ref = useRef(null)
@@ -27,16 +17,6 @@ export const ModalShell = forwardRef(function ModalShell(
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
   }, [open])
-
-  useLayoutEffect(() => {
-    const dialog = ref.current
-    if (!open || resetScrollKey === undefined || !dialog) return
-    dialog.scrollTop = 0
-    const frame = window.requestAnimationFrame(() => {
-      dialog.scrollTop = 0
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [open, resetScrollKey])
 
   return (
     <dialog

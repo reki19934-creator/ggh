@@ -1,2 +1,1 @@
 # waktupoto
-# ggh

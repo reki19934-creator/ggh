@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../context/StoreContext.jsx'
 import DataTable from '../components/DataTable.jsx'
 import DateRangeFilter from '../components/DateRangeFilter.jsx'
+import DetailDialog from '../components/DetailDialog.jsx'
 import DetailButton from '../components/DetailButton.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import Field from '../components/Field.jsx'
-import { useFeedback } from '../components/FeedbackProvider.jsx'
 import FilterBar from '../components/FilterBar.jsx'
 import FilterToolbar from '../components/FilterToolbar.jsx'
 import IconAction from '../components/IconAction.jsx'
@@ -14,17 +13,23 @@ import MiniStats from '../components/MiniStats.jsx'
 import PageHead from '../components/PageHead.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import TableActions from '../components/TableActions.jsx'
-import { EXPENSE_CATEGORIES, money } from '../utils/financeUtils.jsx'
+import ExpenseFormModal from '../components/finance/ExpenseFormModal.jsx'
+import {
+  EMPTY_EXPENSE,
+  EXPENSE_CATEGORIES,
+  buildFinanceDetailSections,
+  money,
+} from '../components/finance/financeUtils.jsx'
 import usePageTitle from '../hooks/usePageTitle.js'
 import { financeSummary, orderFinance } from '../data/dashboard.js'
-import { dashboardDetailPath, dashboardFormPath } from '../routes/paths.js'
 import { downloadCsv } from '../utils/csvExport.js'
 import { inDateRange } from '../utils/filters.js'
 
 export default function Finance() {
-  const { orders, expenses, deleteExpense } = useStore()
-  const { confirm, notify } = useFeedback()
-  const navigate = useNavigate()
+  const { orders, expenses, saveExpense, deleteExpense } = useStore()
+  const [draft, setDraft] = useState(null)
+  const [editingId, setEditingId] = useState(null)
+  const [detail, setDetail] = useState(null)
   const [tab, setTab] = useState('pemasukan')
   const [range, setRange] = useState({ from: '', to: '' })
   const [categoryFilter, setCategoryFilter] = useState('Semua')
@@ -55,10 +60,6 @@ export default function Finance() {
     [expenses, range, categoryFilter],
   )
   const summary = useMemo(() => financeSummary(income), [income])
-  const promoTotal = useMemo(
-    () => income.reduce((sum, order) => sum + (Number(order.discount) || 0), 0),
-    [income],
-  )
   const expenseTotal = visibleExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
   const byCategory = EXPENSE_CATEGORIES.map((category) => ({
     category,
@@ -75,25 +76,11 @@ export default function Finance() {
       render: (order) => (
         <div>
           <strong>{order.id}</strong>
-          <span className="cell-sub">{order.customer?.name ?? '—'}</span>
+          <span className="cell-sub">{order.customer?.name ?? 'â€”'}</span>
         </div>
       ),
     },
-    { key: 'date', label: 'Tanggal', render: (order) => order.date || '—' },
-    { key: 'subtotal', label: 'Subtotal', render: (order) => money(order.subtotal) },
-    {
-      key: 'discount',
-      label: 'Potongan promo',
-      render: (order) =>
-        order.discount > 0 ? (
-          <div>
-            <strong className="promo-code">{order.promo?.code || '—'}</strong>
-            <span className="cell-sub">−{money(order.discount)}</span>
-          </div>
-        ) : (
-          '—'
-        ),
-    },
+    { key: 'date', label: 'Tanggal', render: (order) => order.date || 'â€”' },
     { key: 'total', label: 'Nilai pesanan', render: (order) => money(order.total) },
     { key: 'dp', label: 'DP diterima', render: (order) => money(order.dp) },
     { key: 'remaining', label: 'Pelunasan', render: (order) => money(order.remaining) },
@@ -107,7 +94,7 @@ export default function Finance() {
       label: 'Aksi',
       render: (order) => (
         <TableActions>
-          <DetailButton to={dashboardDetailPath('keuangan/pemasukan', order.id)} />
+          <DetailButton onClick={() => setDetail({ type: 'income', data: order })} />
         </TableActions>
       ),
     },
@@ -125,7 +112,7 @@ export default function Finance() {
         </div>
       ),
     },
-    { key: 'date', label: 'Tanggal', render: (item) => item.date || '—' },
+    { key: 'date', label: 'Tanggal', render: (item) => item.date || 'â€”' },
     { key: 'category', label: 'Kategori', render: (item) => item.category || 'Lainnya' },
     { key: 'amount', label: 'Jumlah', render: (item) => money(item.amount) },
     {
@@ -133,12 +120,8 @@ export default function Finance() {
       label: 'Aksi',
       render: (item) => (
         <TableActions>
-          <DetailButton to={dashboardDetailPath('keuangan/pengeluaran', item.id)} />
-          <IconAction
-            icon="edit"
-            label="Ubah pengeluaran"
-            onClick={() => navigate(dashboardFormPath('keuangan/pengeluaran', item.id))}
-          />
+          <DetailButton onClick={() => setDetail({ type: 'expense', data: item })} />
+          <IconAction icon="edit" label="Ubah pengeluaran" onClick={() => openEdit(item)} />
           <IconAction
             icon="trash"
             label="Hapus pengeluaran"
@@ -150,18 +133,39 @@ export default function Finance() {
     },
   ]
 
-  async function handleDelete(item) {
-    const ok = await confirm({
-      title: 'Hapus pengeluaran?',
-      description: `Pengeluaran “${item.label}” akan dihapus permanen.`,
-      confirmLabel: 'Hapus',
-      tone: 'danger',
+  function openNew() {
+    setEditingId(null)
+    setDraft({ ...EMPTY_EXPENSE })
+  }
+
+  function openEdit(item) {
+    setEditingId(item.id)
+    setDraft({ ...EMPTY_EXPENSE, ...item })
+  }
+
+  function closeDialog() {
+    setEditingId(null)
+    setDraft(null)
+  }
+
+  function handleSave(event) {
+    event.preventDefault()
+    const label = draft.label.trim()
+    if (!label) return
+    saveExpense({
+      ...draft,
+      id: editingId ?? `exp-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+      label,
+      amount: Number(draft.amount) || 0,
+      note: draft.note.trim(),
     })
-    if (!ok) return
-    try {
-      await deleteExpense(item.id)
-    } catch (deleteError) {
-      notify(deleteError.message || 'Pengeluaran gagal dihapus.', { tone: 'error' })
+    closeDialog()
+  }
+
+  function handleDelete(item) {
+    if (window.confirm(`Hapus pengeluaran â€œ${item.label}â€?`)) {
+      deleteExpense(item.id)
+      setDetail(null)
     }
   }
 
@@ -169,14 +173,11 @@ export default function Finance() {
     if (tab === 'pemasukan') {
       downloadCsv(
         'pemasukan-waktufoto.csv',
-        ['ID Pesanan', 'Pelanggan', 'Tanggal', 'Subtotal', 'Kode Promo', 'Potongan', 'Nilai Pesanan', 'DP', 'Pelunasan', 'Status'],
+        ['ID Pesanan', 'Pelanggan', 'Tanggal', 'Nilai Pesanan', 'DP', 'Pelunasan', 'Status'],
         income.map((order) => [
           order.id,
           order.customer?.name ?? '',
           order.date ?? '',
-          order.subtotal,
-          order.promo?.code ?? '',
-          order.discount,
           order.total,
           order.dp,
           order.remaining,
@@ -203,15 +204,15 @@ export default function Finance() {
       <PageHead
         eyebrow="Pemasukan & pengeluaran"
         title="Keuangan"
-        subtitle="Pemasukan dihitung otomatis dari DP 50% dan pelunasan 3 hari sebelum sesi. Pengeluaran dicatat manual di sini, lengkap dengan kategori dan catatan."
+        subtitle="Pemasukan dihitung otomatis dari DP 30% dan pelunasan H-3 pesanan. Pengeluaran dicatat manual di sini, lengkap dengan kategori dan catatan."
         actions={
           <div className="row-actions">
             <button type="button" className="btn btn--ghost" onClick={handleExportCsv}>
               Ekspor CSV
             </button>
-            <Link className="btn" to={dashboardFormPath('keuangan/pengeluaran')}>
+            <button type="button" className="btn" onClick={openNew}>
               Tambah pengeluaran
-            </Link>
+            </button>
           </div>
         }
       />
@@ -222,7 +223,6 @@ export default function Finance() {
           { label: 'Total nilai pesanan', value: money(summary.total) },
           { label: 'DP diterima', value: money(summary.dp) },
           { label: 'Pelunasan H-3', value: money(summary.remaining) },
-          { label: 'Potongan promo', value: money(promoTotal) },
           { label: 'Pengeluaran', value: money(expenseTotal) },
         ]}
       />
@@ -296,8 +296,6 @@ export default function Finance() {
             columns={incomeColumns}
             rows={income}
             total={income.length}
-            sortable
-            pageSize={20}
           />
         )
       ) : expenses.length === 0 ? (
@@ -305,9 +303,9 @@ export default function Finance() {
           title="Belum ada pengeluaran."
           description="Catat biaya operasional, gaji, atau perlengkapan agar laba terlihat."
           action={
-            <Link className="btn btn--sm" to={dashboardFormPath('keuangan/pengeluaran')}>
+            <button type="button" className="btn btn--sm" onClick={openNew}>
               Tambah pengeluaran
-            </Link>
+            </button>
           }
         />
       ) : visibleExpenses.length === 0 ? (
@@ -321,8 +319,6 @@ export default function Finance() {
           columns={expenseColumns}
           rows={visibleExpenses}
           total={visibleExpenses.length}
-          sortable
-          pageSize={20}
         />
       )}
 
@@ -347,6 +343,22 @@ export default function Finance() {
           </div>
         </section>
       )}
+
+      <ExpenseFormModal
+        draft={draft}
+        editingId={editingId}
+        onClose={closeDialog}
+        onSave={handleSave}
+        onChange={setDraft}
+      />
+
+      <DetailDialog
+        open={Boolean(detail)}
+        title={detail?.type === 'income' ? detail.data?.id : detail?.data?.label ?? ''}
+        eyebrow={detail?.type === 'income' ? 'Detail pemasukan' : 'Detail pengeluaran'}
+        onClose={() => setDetail(null)}
+        sections={buildFinanceDetailSections(detail)}
+      />
     </div>
   )
 }

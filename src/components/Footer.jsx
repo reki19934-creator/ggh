@@ -1,16 +1,24 @@
 import { Link } from 'react-router-dom'
 import { BRAND, BUSINESS_NAME, ADMIN_WA_DISPLAY, waLink } from '../data/brand.js'
+import { useStore } from '../context/StoreContext.jsx'
 
-const columns = [
+const columnsFor = (categories) => [
   {
     title: 'Halaman',
     links: [
       { label: 'Beranda', to: '/' },
       { label: 'Acara', to: '/proyek' },
       { label: 'Paket', to: '/paket' },
-      { label: 'Katalog paket', to: '/katalog-paket' },
+      { label: 'Layanan', to: '/kategori' },
       { label: 'Linktree', to: '/linktree' },
     ],
+  },
+  {
+    title: 'Jenis booth',
+    links: categories.map((category) => ({
+      label: category.label,
+      to: `/kategori/${category.slug}`,
+    })),
   },
   {
     title: 'Akun',
@@ -23,8 +31,8 @@ const columns = [
   {
     title: 'Kontak',
     links: [
-      { label: 'Instagram @masapoto', to: '/', external: 'https://www.instagram.com/masapoto/' },
-      { label: `Kontak Admin ${ADMIN_WA_DISPLAY}`, to: '/', external: waLink('Halo Masa Poto, saya ingin bertanya tentang paket photography & videography.') },
+      { label: 'Instagram @waktufoto', to: '/', external: 'https://www.instagram.com/waktufoto/' },
+      { label: `Kontak Admin ${ADMIN_WA_DISPLAY}`, to: '/', external: waLink('Halo Waktu Foto, saya ingin bertanya soal Photobooth, Hellobooth, atau Videobooth 360.') },
       { label: 'Bantuan pemesanan', to: '/paket' },
       { label: 'Cek pesanan', to: '/dashboard/orders' },
     ],
@@ -32,6 +40,9 @@ const columns = [
 ]
 
 export default function Footer() {
+  const { categories } = useStore()
+  const columns = columnsFor(categories)
+
   return (
     <footer className="footer">
       <div className="footer__inner">

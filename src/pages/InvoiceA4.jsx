@@ -58,7 +58,7 @@ export default function InvoiceA4() {
 
   const totals = order.totals ?? {}
   const subtotal = Number(totals.subtotal ?? order.total) || 0
-  const dp = Number(totals.dp ?? Math.round(subtotal * 0.5 * 100) / 100) || 0
+  const dp = Number(totals.dp ?? Math.round(subtotal * 0.3 * 100) / 100) || 0
   const activeAddOns = (order.addOns ?? []).filter((addOn) => (addOn.qty ?? 0) > 0)
   // Item hasil checkout sudah memuat deskripsi add on; jangan tampilkan dua kali di invoice.
   const addOnLabels = activeAddOns.map((addOn) => addOn.label)
@@ -138,7 +138,7 @@ export default function InvoiceA4() {
         <header className="invoice-sheet__head">
           <div className="invoice-sheet__identity">
             {profile.logo && (
-              <img className="invoice-sheet__logo" src={profile.logo} alt="Logo Masa Poto" />
+              <img className="invoice-sheet__logo" src={profile.logo} alt="Logo Waktu Foto" />
             )}
             <div>
               <p className="invoice-sheet__brand">{BUSINESS_NAME}</p>
@@ -256,7 +256,7 @@ export default function InvoiceA4() {
             <strong>{formatPrice(subtotal)}</strong>
           </div>
           <div>
-            <span>Down payment 50%</span>
+            <span>Down payment 30%</span>
             <strong>{formatPrice(dp)}</strong>
           </div>
           <div className="invoice-sheet__grand">

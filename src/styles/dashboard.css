@@ -60,11 +60,9 @@
   color: var(--text);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dash__link:hover {
-    background: color-mix(in srgb, var(--text) 8%, #ffffff);
-    text-decoration: none;
-  }
+.dash__link:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  text-decoration: none;
 }
 
 .dash__link[aria-current="page"] {

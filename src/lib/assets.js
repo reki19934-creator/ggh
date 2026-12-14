@@ -1,12 +1,12 @@
 import { supabase, supabaseUrl } from './supabaseClient.js'
 
 const BUCKET = 'assets'
-const PUBLIC_BASE = `${supabaseUrl}/storage/v1/object/public/${BUCKET}`
+const PUBLIC_BASE = supabaseUrl ? `${supabaseUrl}/storage/v1/object/public/${BUCKET}` : ''
 
 // The CLI upload keeps the `assets` directory name inside the bucket, so a
 // stored path like /assets/home/... becomes /public/assets/assets/home/...
 export function assetUrl(path) {
-  if (typeof path !== 'string' || !path.startsWith('/assets/')) return path
+  if (!PUBLIC_BASE || typeof path !== 'string' || !path.startsWith('/assets/')) return path
   return `${PUBLIC_BASE}${path}`
 }
 
@@ -21,46 +21,6 @@ function withAssetUrls(value) {
 }
 
 export { withAssetUrls }
-
-export async function uploadFileWithProgress(file, { bucket, path = '', onProgress = () => {} }) {
-  const { data: sessionData } = await supabase.auth.getSession()
-  const apiKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-  const token = sessionData.session?.access_token ?? apiKey
-  const safeName = file.name.replace(/[^\w.-]+/g, '_')
-  const filePath = `${path ? `${path}/` : ''}${crypto.randomUUID()}-${safeName}`
-  const encodedPath = filePath.split('/').map(encodeURIComponent).join('/')
-
-  return new Promise((resolve, reject) => {
-    const request = new XMLHttpRequest()
-    request.open('POST', `${supabaseUrl}/storage/v1/object/${encodeURIComponent(bucket)}/${encodedPath}`)
-    request.setRequestHeader('apikey', apiKey)
-    request.setRequestHeader('Authorization', `Bearer ${token}`)
-    request.setRequestHeader('Content-Type', file.type || 'application/octet-stream')
-    request.setRequestHeader('Cache-Control', '3600')
-    request.setRequestHeader('x-upsert', 'false')
-    request.timeout = 120000
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
-    }
-    request.onerror = () => reject(new Error('Koneksi terputus saat mengunggah lampiran.'))
-    request.ontimeout = () => reject(new Error('Waktu unggah habis. Silakan coba lagi.'))
-    request.onload = () => {
-      if (request.status >= 200 && request.status < 300) {
-        onProgress(100)
-        resolve(filePath)
-        return
-      }
-      let message = 'Lampiran gagal diunggah. Silakan coba lagi.'
-      try {
-        message = JSON.parse(request.responseText).message || message
-      } catch {
-        // Keep the readable fallback when Storage returns a non-JSON response.
-      }
-      reject(new Error(message))
-    }
-    request.send(file)
-  })
-}
 
 async function uploadDataUrl(value, folder) {
   const match = /^data:([^;,]+);base64,(.+)$/is.exec(value)

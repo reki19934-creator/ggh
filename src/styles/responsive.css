@@ -3,6 +3,10 @@
 /* ---------- responsive ---------- */
 
 @media (max-width: 900px) {
+  .checkout__layout {
+    grid-template-columns: 1fr;
+  }
+
   .dash {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -27,7 +31,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 833px) {
   /* Panel mobile tidak pakai display:none agar buka/tutupnya bisa dianimasikan. */
   .gnav__menu {
     position: absolute;
@@ -83,9 +87,13 @@
   .gnav__toggle {
     display: inline-flex;
   }
+
+  .localnav {
+    top: 44px;
+  }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 734px) {
   .section--promo {
     grid-template-columns: 1fr;
   }
@@ -103,8 +111,21 @@
     grid-template-columns: 1fr;
   }
 
+  .highlight {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .highlight--flip .highlight__copy {
+    order: 0;
+  }
+
   .gallery__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .accessories__row {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .footer__cols {
@@ -117,6 +138,10 @@
 
   .profile__stats {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .info-hero {
+    grid-template-columns: 1fr;
   }
 
   .pick-item {
@@ -134,6 +159,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .accessories__row {
+    grid-template-columns: 1fr;
+  }
+
   .bag-item {
     grid-template-columns: 60px 1fr;
   }
@@ -141,6 +170,10 @@
   .bag-item__price {
     grid-column: 2;
     text-align: left;
+  }
+
+  .pkg-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -168,40 +201,37 @@
   /* --- micro-interaction: kartu, chip, tombol, baris --- */
 
   .tile {
-    transition: transform 0.4s var(--ease-reveal), box-shadow 0.4s var(--ease-out);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .tile:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.13);
-    }
+  .tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.13);
   }
 
   .tile__media {
-    transition: transform 0.7s var(--ease-reveal);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .tile:hover .tile__media {
-      transform: scale(1.035);
-    }
+  .tile:hover .tile__media {
+    transform: scale(1.035);
   }
 
   .chip,
-  .cat-card {
-    transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+  .cat-card,
+  .pkg-card {
+    transition: border-color 0.2s ease, box-shadow 0.3s ease, transform 0.3s ease;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .cat-card:hover {
-      border-color: var(--accent);
-      box-shadow: 0 12px 28px rgb(0 0 0 / 10%);
-      transform: translateY(-3px);
-    }
+  .cat-card:hover,
+  .pkg-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 10%);
+    transform: translateY(-3px);
   }
 
-  .cat-card:focus-within {
+  .cat-card:focus-within,
+  .pkg-card:focus-within {
     border-color: var(--accent);
   }
 
@@ -212,17 +242,17 @@
 
   .dash__link,
   .table tbody tr {
-    transition: background-color var(--dur-base) var(--ease-out);
+    transition: background-color 0.18s ease;
   }
 
   /* --- panel navigasi mobile & submenu Layanan --- */
 
   .gnav__menu {
-    transition: opacity var(--dur-slow) var(--ease-out), translate var(--dur-slow) var(--ease-out), visibility var(--dur-slow);
+    transition: opacity 0.28s ease, translate 0.28s ease, visibility 0.28s;
   }
 
   .gnav__submenu {
-    transition: opacity var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out), visibility var(--dur-fast);
+    transition: opacity 0.18s ease, translate 0.18s ease, visibility 0.18s;
   }
 
   /* --- animasi masuk saat halaman/hero pertama dirender --- */
@@ -235,10 +265,11 @@
   }
 
   .page,
+  .ribbon,
   .section,
   .login,
   .pd-hero {
-    animation: page-in 0.5s var(--ease-reveal) backwards;
+    animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   /* --- animasi skrol: elemen muncul saat masuk viewport --- */
@@ -256,8 +287,12 @@
     }
 
     /* animation-timeline wajib ditulis setelah shorthand animation,
-       kalau tidak akan di-reset oleh shorthand tersebut. */    .section > .tile,
+       kalau tidak akan di-reset oleh shorthand tersebut. */
+    .section > .tile,
+    .pd-buy__box,
+    .highlight,
     .gallery__item,
+    .accessory,
     .bag-list > .bag-item,
     .panel,
     .profile__card,

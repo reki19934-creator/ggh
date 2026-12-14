@@ -41,7 +41,7 @@ export default function InvoiceDocument({
           )}
           <div>
             <p className="invoice-sheet__brand">{brandName}</p>
-            <p className="invoice-sheet__tagline">{invoice.projectType || 'Photography & Videography'}</p>
+            <p className="invoice-sheet__tagline">{invoice.projectType || 'Layanan photobooth'}</p>
           </div>
         </div>
         <div className="invoice-sheet__title">
